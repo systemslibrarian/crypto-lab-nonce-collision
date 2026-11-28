@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   collisionProbability,
+  formatProbability,
   countForProbability,
   GCM_RANDOM_IV_LIMIT,
 } from './nonce.ts';
@@ -32,4 +33,10 @@ describe('Nonce birthday-bound math', () => {
   it('exposes the SP 800-38D 2^32 random-IV ceiling', () => {
     expect(GCM_RANDOM_IV_LIMIT).toBe(2 ** 32);
   });
+});
+
+it('keeps high estimated probabilities distinguishable from guaranteed collisions', () => {
+  for (const draws of [2 ** 18, 2 ** 20, 2 ** 32]) {
+    expect(formatProbability(collisionProbability(32, draws))).toBe('>99.9%');
+  }
 });

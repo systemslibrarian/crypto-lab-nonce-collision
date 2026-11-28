@@ -586,7 +586,9 @@ function updateNonce(): void {
   const count = Math.pow(2, exp);
   $('nonce-count-val').textContent = `2^${exp} ≈ ${formatCount(count)} messages`;
   const p = collisionProbability(nonceBits, count);
-  $('nonce-prob').textContent = formatProbability(p);
+  $('nonce-prob').textContent = count > 2 ** nonceBits
+    ? '100% (more draws than possible values)'
+    : formatProbability(p);
   const at50 = countForProbability(nonceBits, 0.5);
   $('nonce-5050').textContent = `2^${log2(at50).toFixed(1)} messages`;
 }

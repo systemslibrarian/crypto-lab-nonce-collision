@@ -1,6 +1,6 @@
 /**
  * Birthday-bound math for nonce sources — the "how does a nonce ever repeat?"
- * panel. These are exact formulas, computed live from the slider, not baked-in
+ * panel. These estimates are computed live from the slider, not baked-in
  * numbers, so a learner can watch the collision probability climb.
  */
 
@@ -38,7 +38,8 @@ export const GCM_RANDOM_IV_LIMIT = Math.pow(2, 32);
 
 /** Format a probability for display: tiny values as "1 in N", else a percentage. */
 export function formatProbability(p: number): string {
-  if (p <= 0) return '≈ 0 (none yet)';
+  if (p <= 0) return '0%';
+  if (p >= 0.9995) return '>99.9%';
   if (p >= 0.0001) return `${(p * 100).toPrecision(3)}%`;
   const oneIn = Math.round(1 / p);
   return `1 in ${oneIn.toLocaleString('en-US')}`;
