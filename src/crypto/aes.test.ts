@@ -4,7 +4,9 @@ import {
   importCtrKey,
   importCbcKey,
   aesCtrEncrypt,
+  aesCtrDecrypt,
   aesCbcEncrypt,
+  aesCbcDecrypt,
   cbcCompensatingBlock,
   sharedLeadingBlocks,
   ghashSubkeyH,
@@ -32,7 +34,7 @@ describe('AES-CTR keystream reuse (SP 800-38A)', () => {
     const c2 = await aesCtrEncrypt(key, counter, p2);
 
     // round trip
-    expect(hex(await aesCtrEncrypt(key, counter, c1))).toBe(hex(p1));
+    expect(hex(await aesCtrDecrypt(key, counter, c1))).toBe(hex(p1));
     // C₁ ⊕ C₂ == P₁ ⊕ P₂ (keystream cancels)
     expect(hex(xorBytes(c1, c2))).toBe(hex(xorBytes(p1, p2)));
   });
@@ -59,6 +61,14 @@ describe('AES-CBC IV reuse leaks shared prefixes (SP 800-38A)', () => {
     const c1 = await aesCbcEncrypt(key, randBytes(16), msg);
     const c2 = await aesCbcEncrypt(key, randBytes(16), msg);
     expect(sharedLeadingBlocks(c1, c2)).toBe(0);
+  });
+
+  it('decrypts and compares the plaintext before claiming a CBC round trip', async () => {
+    const key = await importCbcKey(randBytes(32));
+    const iv = randBytes(16);
+    const plaintext = textToBytes('CBC decrypt is measured, not inferred.');
+    const ciphertext = await aesCbcEncrypt(key, iv, plaintext);
+    expect(hex(await aesCbcDecrypt(key, iv, ciphertext))).toBe(hex(plaintext));
   });
 });
 

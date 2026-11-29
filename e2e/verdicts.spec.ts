@@ -32,16 +32,16 @@ test('an honest tag under a fresh nonce actually verifies', async ({ page }) => 
   }
 });
 
-test('a card never reports SAFE while its own verification failed', async ({ page }) => {
+test('a card is styled safe only when its own honest verification passed', async ({ page }) => {
   await runFresh(page);
 
   for (const slot of ['#out-gcm', '#out-chacha']) {
     const text = (await page.locator(slot).innerText()).replace(/\s+/g, ' ');
     const verified = /verify: VALID/.test(text);
-    const claimsSafe = /SAFE/.test(text);
+    const claimsSafe = (await page.locator(`${slot} .verdict-safe`).count()) === 1;
     expect(
       claimsSafe,
-      `${slot} says SAFE while its rendered verification line does not say VALID: ${text.slice(0, 160)}`,
+      `${slot} is styled safe while its rendered verification line does not say VALID: ${text.slice(0, 160)}`,
     ).toBe(verified);
   }
 });
@@ -49,7 +49,7 @@ test('a card never reports SAFE while its own verification failed', async ({ pag
 test('the scoreboard follows the run, not the toggle', async ({ page }) => {
   await page.goto('.');
   await page.locator('#run-all-reuse').click();
-  await expect(page.locator('#scoreboard')).toContainText('Full', { timeout: 30_000 });
+  await expect(page.locator('#scoreboard')).toContainText('XOR over overlap', { timeout: 30_000 });
   const reuse = (await page.locator('#scoreboard').innerText()).replace(/\s+/g, ' ');
 
   await page.locator('#run-all-fresh').click();
@@ -57,6 +57,10 @@ test('the scoreboard follows the run, not the toggle', async ({ page }) => {
   const fresh = (await page.locator('#scoreboard').innerText()).replace(/\s+/g, ' ');
 
   expect(fresh, 'the scoreboard must move when the run does').not.toBe(reuse);
-  expect(reuse, 'a reused nonce loses plaintext').toContain('Full');
-  expect(fresh, 'fresh nonces lose nothing').not.toContain('Full');
+  expect(reuse, 'CTR must name the known-message condition').toContain('Overlap if P₁ known');
+  expect(reuse, 'counter-based AEADs expose the XOR over overlapping bytes').toContain('XOR over overlap');
+  expect(reuse, 'CBC exposes equality of shared prefixes').toContain('Prefix equality');
+  expect(reuse).not.toContain('Full');
+  expect(reuse).not.toContain('Prefix only');
+  expect(fresh, 'fresh nonces lose none of these properties').not.toContain('XOR over overlap');
 });

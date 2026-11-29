@@ -171,7 +171,7 @@
         <!-- ============ THE XOR REVEAL (core interaction) ============ -->
         <section id="reveal" aria-labelledby="reveal-heading">
           <h2 id="reveal-heading">The XOR reveal — recover a message you were never given</h2>
-          <p class="section-lead">This is the headline mechanism. Two messages, <strong>one AES-CTR key, one nonce</strong>. Because a stream cipher just XORs plaintext with a keystream that depends only on (key, nonce), reusing the nonce makes both messages share the <em>same</em> keystream — and XORing the two ciphertexts cancels it, leaving <code>P₁ ⊕ P₂</code> with no key involved. Drag a guessed piece of one message across it and the other message falls out. This runs against real AES-CTR ciphertext.</p>
+          <p class="section-lead">This is the headline mechanism. Two messages, <strong>one AES-CTR key, one nonce</strong>. Because a stream cipher just XORs plaintext with a keystream that depends only on (key, nonce), reusing the nonce makes both messages share the <em>same</em> keystream — and XORing their overlapping ciphertext bytes cancels it, leaving <code>P₁ ⊕ P₂</code> over that overlap with no key involved. Drag a guessed piece of one message across it and the corresponding bytes of the other message fall out. This runs against real AES-CTR ciphertext.</p>
 
           <div class="card">
             <div class="control-grid">
@@ -320,7 +320,7 @@
                     <th scope="row">AES-CTR</th>
                     <td>SP 800-38A</td>
                     <td>Confidentiality</td>
-                    <td>Keystream reuse → <code>C₁⊕C₂ = P₁⊕P₂</code>; plaintext recovery by crib-dragging. No integrity claim to lose.</td>
+                    <td>Keystream reuse → <code>C₁⊕C₂ = P₁⊕P₂</code> over overlapping bytes; known or guessed bytes recover the corresponding other plaintext bytes. No integrity claim to lose.</td>
                     <td><span class="text-safe">No</span></td>
                   </tr>
                   <tr>
@@ -353,15 +353,15 @@
 
         <!-- ============ WHY FORGERY WORKS (algebra) ============ -->
         <section id="algebra" aria-labelledby="algebra-heading">
-          <h2 id="algebra-heading">Why the forgeries work — one cancellation, twice</h2>
-          <p class="section-lead">Both authenticated modes fall to the <em>same</em> shape of mistake: a secret pad that depends only on (key, nonce) sits inside the tag, and when the nonce repeats, XORing two tags cancels that pad and exposes a clean equation in the one unknown you want. Press each button to watch the cancellation happen — nothing here moves on its own.</p>
+          <h2 id="algebra-heading">Why the forgeries work — two construction-specific cancellations</h2>
+          <p class="section-lead">Both authenticated modes repeat a secret term when (key, nonce) repeats, but the cancellation operation is construction-specific: GCM XORs its repeated mask, while Poly1305 removes its additive pad by subtraction modulo 2¹²⁸. Each leaves an equation in the unknown authentication key. Press each button to watch its own cancellation happen — nothing here moves on its own.</p>
 
           <details class="card">
             <summary><h3 class="summary-h">AES-GCM: the mask cancels, leaving a polynomial in H</h3></summary>
-            <p class="gloss">The GCM tag is a keyed checksum <strong>GHASH<sub>H</sub></strong> over the ciphertext, with a per-nonce <strong>mask</strong> <code>E<sub>K</sub>(J₀)</code> XORed on top. H = E<sub>K</sub>(0¹²⁸) is fixed by the key; the mask is fixed by (key, nonce).</p>
-            <div class="cancel-viz" role="img" aria-label="Tag one equals GHASH of ciphertext one in H, XOR the mask. Tag two equals GHASH of ciphertext two in H, XOR the same mask. XORing the two tags cancels the identical masks, leaving an equation purely in H, which is solved for H.">
-              <div class="cancel-row"><span class="cancel-term">tag₁</span><span class="cancel-op">=</span><span class="cancel-term poly">GHASH<sub>H</sub>(C₁)</span><span class="cancel-op">⊕</span><span class="cancel-term shared mask">mask</span></div>
-              <div class="cancel-row"><span class="cancel-term">tag₂</span><span class="cancel-op">=</span><span class="cancel-term poly">GHASH<sub>H</sub>(C₂)</span><span class="cancel-op">⊕</span><span class="cancel-term shared mask">mask</span></div>
+            <p class="gloss"><a href="https://csrc.nist.gov/pubs/sp/800/38/d/final" target="_blank" rel="noopener noreferrer">NIST SP 800-38D §7.1</a> authenticates the padded associated data and ciphertext plus encodings of both lengths. Its <strong>GHASH<sub>H</sub></strong> result is combined by XOR with a per-nonce <strong>mask</strong> <code>E<sub>K</sub>(J₀)</code>. H = E<sub>K</sub>(0¹²⁸) is fixed by the key; the mask is fixed by (key, nonce). This exhibit uses empty associated data, equal-length single-block ciphertexts, and full 128-bit tags.</p>
+            <div class="cancel-viz" role="img" aria-label="For this empty-associated-data, equal-length, full-tag example, tag one equals GHASH of ciphertext one and the common length block in H, XOR the mask. Tag two uses ciphertext two, the same length block and the same mask. XORing the tags cancels the matching mask and length terms, leaving an equation in H.">
+              <div class="cancel-row"><span class="cancel-term">tag₁</span><span class="cancel-op">=</span><span class="cancel-term poly">GHASH<sub>H</sub>(∅, C₁, lengths)</span><span class="cancel-op">⊕</span><span class="cancel-term shared mask">mask</span></div>
+              <div class="cancel-row"><span class="cancel-term">tag₂</span><span class="cancel-op">=</span><span class="cancel-term poly">GHASH<sub>H</sub>(∅, C₂, lengths)</span><span class="cancel-op">⊕</span><span class="cancel-term shared mask">mask</span></div>
               <div class="cancel-rule" aria-hidden="true"></div>
               <div class="cancel-row result-row"><span class="cancel-term">tag₁ ⊕ tag₂</span><span class="cancel-op">=</span><span class="cancel-term poly">(C₁ ⊕ C₂)·H²</span><span class="cancel-op cancel-fadeable">⊕</span><span class="cancel-term shared mask cancel-fadeable">mask ⊕ mask</span><span class="cancel-gone" aria-hidden="true">= 0</span></div>
             </div>
@@ -370,12 +370,12 @@
               <p id="cancel-gcm-cap" class="cancel-caption" role="status" aria-live="polite">The same mask sits in both tags. Press to encrypt two probes under a fresh key and one reused nonce, then re-derive the mask from each tag.</p>
             </div>
             <div class="cancel-run" id="cancel-gcm-run" hidden></div>
-            <p>For two equal-length single blocks this collapses to <code>tag₁ ⊕ tag₂ = (C₁ ⊕ C₂)·H²</code>, solved directly as <code>H = √((tag₁⊕tag₂)·(C₁⊕C₂)⁻¹)</code> over GF(2¹²⁸). Recover H and the mask, and you can forge a tag for any ciphertext under that nonce. This is exactly what the GCM card runs — the recovered H is checked byte-for-byte against the true <code>E<sub>K</sub>(0¹²⁸)</code>, and the forged blob is handed to WebCrypto's own verifier.</p>
+            <p>With this exhibit's empty AAD, equal-length single blocks and full tags, the shared padded-AAD and length terms cancel, leaving <code>tag₁ ⊕ tag₂ = (C₁ ⊕ C₂)·H²</code>. It is solved directly as <code>H = √((tag₁⊕tag₂)·(C₁⊕C₂)⁻¹)</code> over GF(2¹²⁸). Recover H and the mask, and you can forge a tag for another ciphertext under that nonce and AAD. The recovered H is checked byte-for-byte against <code>E<sub>K</sub>(0¹²⁸)</code>, and the forged blob is handed to WebCrypto's own verifier. Other AAD, lengths and tag sizes require their complete GCM encodings and may not yield this two-block equation.</p>
           </details>
 
           <details class="card">
             <summary><h3 class="summary-h">ChaCha20-Poly1305: the one-time key is reused, so (r, s) leaks</h3></summary>
-            <p class="gloss"><strong>Poly1305</strong> is a one-time authenticator: for a key (r, s) the tag is <code>(poly<sub>r</sub>(msg) + s) mod 2¹²⁸</code>. "One-time" means (r, s) may authenticate <em>exactly one</em> message. In the AEAD, (r, s) is <code>ChaCha20(key, nonce, 0)[0:32]</code> — fixed by (key, nonce).</p>
+            <p class="gloss"><a href="https://www.rfc-editor.org/rfc/rfc8439.html#section-2.5" target="_blank" rel="noopener noreferrer">RFC 8439 §2.5</a> defines <strong>Poly1305</strong> as a one-time authenticator: for a key (r, s) the tag is <code>(poly<sub>r</sub>(msg) + s) mod 2¹²⁸</code>. "One-time" means (r, s) may authenticate <em>exactly one</em> message. In the AEAD, (r, s) is <code>ChaCha20(key, nonce, 0)[0:32]</code> — fixed by (key, nonce).</p>
             <div class="cancel-viz" role="img" aria-label="Tag one equals n1 times r plus s. Tag two equals n2 times r plus s. Subtracting the two tags cancels s, leaving a linear equation n1 minus n2 times r, which is solved for r; then s follows.">
               <div class="cancel-row"><span class="cancel-term">tag₁</span><span class="cancel-op">=</span><span class="cancel-term poly">n₁·r</span><span class="cancel-op">+</span><span class="cancel-term shared mask">s</span></div>
               <div class="cancel-row"><span class="cancel-term">tag₂</span><span class="cancel-op">=</span><span class="cancel-term poly">n₂·r</span><span class="cancel-op">+</span><span class="cancel-term shared mask">s</span></div>
@@ -434,7 +434,7 @@
 
           <div class="card">
             <h3>The mitigation: make reuse survivable (or impossible)</h3>
-            <p>For CTR and the AEADs here, <strong>guarantee uniqueness</strong> under each key — a persistent counter can work only if it cannot rewind. For CBC, generate a fresh <strong>unpredictable IV</strong> before each encryption. Another direction for AEADs is a <strong>misuse-resistant</strong> construction: <strong>AES-GCM-SIV</strong> (RFC 8452) derives the IV from the plaintext, so reuse leaks only whether two plaintexts were identical — no keystream collapse, no key recovery.</p>
+            <p>For CTR and the AEADs here, <strong>guarantee uniqueness</strong> under each key — a persistent counter can work only if it cannot rewind. For CBC, generate a fresh <strong>unpredictable IV</strong> before each encryption. Another direction for AEADs is a <strong>misuse-resistant</strong> construction: <a href="https://www.rfc-editor.org/rfc/rfc8452.html" target="_blank" rel="noopener noreferrer"><strong>AES-GCM-SIV</strong> (RFC 8452)</a> derives per-nonce keys, computes a synthetic tag from the padded associated data and plaintext plus their lengths, and uses that tag to start counter-mode encryption. With key, nonce and associated data fixed, reuse leaks whether the plaintexts are equal; changing the associated data changes the bound input too.</p>
             <div class="table-scroll" role="region" aria-label="Same nonce reuse: AES-GCM versus AES-GCM-SIV, described" tabindex="0">
               <table class="consequence-table">
                 <caption class="sr-only">The same reused nonce under AES-GCM versus the misuse-resistant AES-GCM-SIV</caption>
@@ -442,8 +442,8 @@
                   <tr><th scope="col">Under one reused nonce</th><th scope="col">AES-GCM (this lab)</th><th scope="col">AES-GCM-SIV (RFC 8452)</th></tr>
                 </thead>
                 <tbody>
-                  <tr><th scope="row">Confidentiality</th><td><span class="text-broken">Keystream reuse → C₁⊕C₂ = P₁⊕P₂</span></td><td><span class="text-safe">Leaks only whether two plaintexts are identical</span></td></tr>
-                  <tr><th scope="row">Integrity</th><td><span class="text-broken">GHASH subkey H recovered → tag forgery</span></td><td><span class="text-safe">No key recovery; the tag still binds</span></td></tr>
+                  <tr><th scope="row">Confidentiality</th><td><span class="text-broken">Keystream reuse → C₁⊕C₂ = P₁⊕P₂</span></td><td><span class="text-safe">With key, nonce and AAD fixed, leaks whether plaintexts are identical</span></td></tr>
+                  <tr><th scope="row">Integrity</th><td><span class="text-broken">GHASH subkey H recovered → tag forgery</span></td><td><span class="text-safe">No key recovery; the synthetic tag binds plaintext and AAD</span></td></tr>
                   <tr><th scope="row">Cost</th><td>Single pass, online</td><td>Two passes; must buffer the full plaintext</td></tr>
                 </tbody>
               </table>

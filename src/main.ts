@@ -4,7 +4,9 @@ import {
   importCbcKey,
   importGcmKey,
   aesCtrEncrypt,
+  aesCtrDecrypt,
   aesCbcEncrypt,
+  aesCbcDecrypt,
   cbcCompensatingBlock,
   aesGcmEncrypt,
   aesGcmVerify,
@@ -173,7 +175,11 @@ function cellFor(c: Constr, prop: Prop, state: RunState): { text: string; lvl: C
     return { text: 'None', lvl: 'safe' };
   }
   // broken (nonce reused)
-  if (prop === 'plaintext') return c === 'cbc' ? { text: 'Prefix only', lvl: 'leak' } : { text: 'Full', lvl: 'broken' };
+  if (prop === 'plaintext') {
+    if (c === 'cbc') return { text: 'Prefix equality', lvl: 'leak' };
+    if (c === 'ctr') return { text: 'Overlap if P₁ known', lvl: 'broken' };
+    return { text: 'XOR over overlap', lvl: 'broken' };
+  }
   return noInteg ? { text: 'n/a', lvl: 'muted' } : { text: 'Yes', lvl: 'broken' };
 }
 
@@ -212,17 +218,25 @@ async function runCtr(): Promise<void> {
   const p2 = textToBytes(SCENARIO_P2);
 
   if (!isReused) {
-    const c1 = await aesCtrEncrypt(key, randomBytes(16), p1);
-    const c2 = await aesCtrEncrypt(key, randomBytes(16), p2);
+    const counter1 = randomBytes(16);
+    const counter2 = randomBytes(16);
+    const c1 = await aesCtrEncrypt(key, counter1, p1);
+    const c2 = await aesCtrEncrypt(key, counter2, p2);
+    const [d1, d2] = await Promise.all([
+      aesCtrDecrypt(key, counter1, c1),
+      aesCtrDecrypt(key, counter2, c2),
+    ]);
+    const roundTrip = bytesEqual(d1, p1) && bytesEqual(d2, p2);
     const combo = combineCiphertexts(c1, c2);
-    updateScore('ctr', 'safe');
+    updateScore('ctr', roundTrip ? 'safe' : 'broken');
     renderResult(slot, {
-      cryptoLabel: 'AES-CTR decrypt round-trips normally.',
-      cryptoValue: 'Decryption: OK',
-      level: 'safe',
-      verdictTitle: 'SAFE — unique nonce',
-      verdictDetail:
-        'Different counter blocks mean different keystreams. C₁ ⊕ C₂ is noise; XORing the ciphertexts reveals nothing about the plaintexts.',
+      cryptoLabel: 'WebCrypto decrypted both ciphertexts; this result compares the returned bytes with both original plaintexts.',
+      cryptoValue: roundTrip ? 'Decrypt + plaintext compare: MATCH' : 'Decrypt + plaintext compare: MISMATCH',
+      level: roundTrip ? 'safe' : 'broken',
+      verdictTitle: roundTrip ? 'EXPECTED — unique counter blocks' : 'UNEXPECTED — plaintext comparison failed',
+      verdictDetail: roundTrip
+        ? 'Different counter blocks mean different keystreams. C₁ ⊕ C₂ is not the plaintext XOR from the reuse experiment.'
+        : 'The measured decrypt-and-compare failed. That is a fault in this page or its engine, not evidence about CTR security.',
       extraHTML: laneExtra('C₁ ⊕ C₂ (fresh nonces) — noise', combo, toReadable(combo)),
     });
     return;
@@ -231,18 +245,23 @@ async function runCtr(): Promise<void> {
   const counter = randomBytes(16);
   const c1 = await aesCtrEncrypt(key, counter, p1);
   const c2 = await aesCtrEncrypt(key, counter, p2);
+  const [d1, d2] = await Promise.all([
+    aesCtrDecrypt(key, counter, c1),
+    aesCtrDecrypt(key, counter, c2),
+  ]);
+  const roundTrip = bytesEqual(d1, p1) && bytesEqual(d2, p2);
   const combo = combineCiphertexts(c1, c2);
-  // Prove the pad is gone: XOR the known P₁ back in and P₂ appears verbatim.
+  // Prove the pad is gone over the overlap: known P₁ bytes recover P₂ bytes.
   const p2Recovered = xorBytes(combo, p1);
   updateScore('ctr', 'broken');
   renderResult(slot, {
-    cryptoLabel: 'AES-CTR still decrypts fine — there is no integrity check to fail.',
-    cryptoValue: 'Decryption: OK',
+    cryptoLabel: 'WebCrypto decrypted both ciphertexts and compared the returned bytes with the originals; CTR has no integrity check.',
+    cryptoValue: roundTrip ? 'Decrypt + plaintext compare: MATCH' : 'Decrypt + plaintext compare: MISMATCH',
     level: 'broken',
     verdictTitle: 'CONFIDENTIALITY LOST',
     verdictDetail:
-      'One counter block, two messages: the keystream cancels and <code>C₁ ⊕ C₂ = P₁ ⊕ P₂</code>. XOR a known message back in and the other appears — no key needed.',
-    extraHTML: laneExtra('(C₁ ⊕ C₂) ⊕ P₁ = P₂ — message 2, recovered', combo, toReadable(p2Recovered)),
+      'One counter block, two messages: the keystream cancels and <code>C₁ ⊕ C₂ = P₁ ⊕ P₂</code> over their overlapping bytes. XOR the known bytes of one message back in and the other overlap appears — no key needed.',
+    extraHTML: laneExtra('(C₁ ⊕ C₂) ⊕ P₁ = P₂ — overlapping bytes of message 2 recovered', combo, toReadable(p2Recovered)),
   });
 }
 
@@ -265,9 +284,9 @@ async function runGcm(): Promise<void> {
       cryptoLabel: 'Honest tag under a unique nonce.',
       cryptoValue: ok ? 'WebCrypto verify: VALID' : 'WebCrypto verify: REJECT',
       level: ok ? 'safe' : 'broken',
-      verdictTitle: ok ? 'SAFE — unique nonce' : 'UNEXPECTED — an honest tag did not verify',
+      verdictTitle: ok ? 'HONEST TAG VERIFIED — unique nonce' : 'UNEXPECTED — an honest tag did not verify',
       verdictDetail: ok
-        ? 'With the nonce fresh, the per-nonce mask never repeats, so H stays hidden and no tag can be forged.'
+        ? 'This honest tag verified, and this run did not create the repeated-IV equations illustrated below. GCM provides strong, not absolute, authentication assurance: forgeries remain possible in principle, with risk depending on tag length, protected data and verification attempts.'
         : 'This run encrypted and verified under one fresh nonce and the tag still failed. That is a fault in this page or its engine, not a property of GCM.',
     });
     return;
@@ -286,7 +305,7 @@ async function runGcm(): Promise<void> {
     extraHTML: `
       <div class="key-detail" role="group" aria-label="What was and was not recovered">
         <p class="precision"><span class="pill pill-bad">Recovered</span> GHASH authentication subkey H = E<sub>K</sub>(0¹²⁸) — matches ground truth: <strong>${res.recovered ? 'yes' : 'no'}</strong>.</p>
-        <p class="precision"><span class="pill pill-good">NOT recovered</span> the AES-256 key K, so nothing new can be decrypted. But H depends on K alone &mdash; SP 800-38D &sect;7.1 sets H = CIPH<sub>K</sub>(0¹²⁸) before the IV is touched &mdash; so forgery is <strong>not</strong> confined to this nonce: for any captured message under this key, H yields that nonce&rsquo;s mask E<sub>K</sub>(J₀) = T &oplus; GHASH<sub>H</sub>(C), and the message can then be altered and re-tagged.</p>
+        <p class="precision"><span class="pill pill-good">NOT recovered</span> the AES-256 key K, so nothing new can be decrypted. But H depends on K alone &mdash; SP 800-38D &sect;7.1 sets H = CIPH<sub>K</sub>(0¹²⁸) before the IV is touched &mdash; so forgery is <strong>not</strong> confined to this nonce. In this empty-AAD demo, a captured full-length tag yields that nonce&rsquo;s mask E<sub>K</sub>(J₀) = T &oplus; GHASH<sub>H</sub>(A, C, lengths); the ciphertext can then be altered and re-tagged with the same AAD and nonce.</p>
         <p class="mono-line"><span class="ml-label">recovered H</span> ${hex(res.recoveredH)}</p>
         <p class="mono-line"><span class="ml-label">forged&nbsp;msg</span> “${escapeHTML(forged)}”</p>
       </div>`,
@@ -329,14 +348,14 @@ function runChacha(): void {
     level: 'broken',
     verdictTitle: 'FORGERY ACCEPTED — ONE-TIME KEY RECOVERED',
     verdictDetail:
-      'The nonce fixes the Poly1305 one-time key (r, s); messages authenticated under it reveal (r, s), and a forged tag verifies. Separately, the ChaCha keystream reuse exposes <code>P₁ ⊕ P₂</code>.',
+      'The nonce fixes the Poly1305 one-time key (r, s); messages authenticated under it reveal (r, s), and a forged tag verifies. Separately, the ChaCha keystream reuse exposes <code>P₁ ⊕ P₂</code> over the overlapping bytes.',
     extraHTML: `
       <div class="key-detail" role="group" aria-label="What was and was not recovered">
         <p class="precision"><span class="pill pill-bad">Recovered</span> Poly1305 one-time key (r, s) — matches ground truth: <strong>${res.recovered ? 'yes' : 'no'}</strong>.</p>
         <p class="precision"><span class="pill pill-good">NOT recovered</span> the ChaCha20 key. Forgery works only under this reused nonce.</p>
         <p class="mono-line"><span class="ml-label">recovered r</span> ${res.recoveredR.toString(16)}</p>
       </div>
-      ${laneExtra('C₁ ⊕ C₂ = P₁ ⊕ P₂ — keystream also gone', combo, toReadable(combo))}`,
+      ${laneExtra('C₁ ⊕ C₂ = P₁ ⊕ P₂ over the overlapping bytes — keystream also gone', combo, toReadable(combo))}`,
   });
 }
 
@@ -348,15 +367,24 @@ async function runCbc(): Promise<void> {
   const p2 = textToBytes(CBC_P2);
 
   if (!isReused) {
-    const c1 = await aesCbcEncrypt(key, randomBytes(16), p1);
-    const c2 = await aesCbcEncrypt(key, randomBytes(16), p2);
-    updateScore('cbc', 'safe');
+    const iv1 = randomBytes(16);
+    const iv2 = randomBytes(16);
+    const c1 = await aesCbcEncrypt(key, iv1, p1);
+    const c2 = await aesCbcEncrypt(key, iv2, p2);
+    const [d1, d2] = await Promise.all([
+      aesCbcDecrypt(key, iv1, c1),
+      aesCbcDecrypt(key, iv2, c2),
+    ]);
+    const roundTrip = bytesEqual(d1, p1) && bytesEqual(d2, p2);
+    updateScore('cbc', roundTrip ? 'safe' : 'broken');
     renderResult(slot, {
-      cryptoLabel: 'AES-CBC decrypt round-trips normally.',
-      cryptoValue: 'Decryption: OK',
-      level: 'safe',
-      verdictTitle: 'NO PREFIX MATCH — fresh unpredictable IVs',
-      verdictDetail: `In this run the random IVs hide the shared first block from a first-ciphertext-block comparison. Shared leading ciphertext blocks: <strong>${sharedLeadingBlocks(c1, c2)}</strong>. CBC alone still does not authenticate either message.`,
+      cryptoLabel: 'WebCrypto decrypted both ciphertexts; this result compares the returned bytes with both original plaintexts.',
+      cryptoValue: roundTrip ? 'Decrypt + plaintext compare: MATCH' : 'Decrypt + plaintext compare: MISMATCH',
+      level: roundTrip ? 'safe' : 'broken',
+      verdictTitle: roundTrip ? 'NO PREFIX MATCH — fresh unpredictable IVs' : 'UNEXPECTED — plaintext comparison failed',
+      verdictDetail: roundTrip
+        ? `In this run the random IVs hide the shared first block from a first-ciphertext-block comparison. Shared leading ciphertext blocks: <strong>${sharedLeadingBlocks(c1, c2)}</strong>. CBC alone still does not authenticate either message.`
+        : 'The measured decrypt-and-compare failed. That is a fault in this page or its engine, not evidence about CBC security.',
     });
     return;
   }
@@ -364,12 +392,17 @@ async function runCbc(): Promise<void> {
   const iv = randomBytes(16);
   const c1 = await aesCbcEncrypt(key, iv, p1);
   const c2 = await aesCbcEncrypt(key, iv, p2);
+  const [d1, d2] = await Promise.all([
+    aesCbcDecrypt(key, iv, c1),
+    aesCbcDecrypt(key, iv, c2),
+  ]);
+  const roundTrip = bytesEqual(d1, p1) && bytesEqual(d2, p2);
   const shared = sharedLeadingBlocks(c1, c2);
   const b1 = toBlocks(c1);
   updateScore('cbc', 'broken');
   renderResult(slot, {
-    cryptoLabel: 'AES-CBC decrypt round-trips normally — this is a leak, not a decryption break.',
-    cryptoValue: 'Decryption: OK',
+    cryptoLabel: 'WebCrypto decrypted both ciphertexts and compared the returned bytes with the originals; this is a leak, not a decryption break.',
+    cryptoValue: roundTrip ? 'Decrypt + plaintext compare: MATCH' : 'Decrypt + plaintext compare: MISMATCH',
     level: 'leak',
     verdictTitle: 'PREFIX EQUALITY LEAKED',
     verdictDetail: `Same key, same IV: the two messages share their first <strong>${shared}</strong> plaintext block${shared === 1 ? '' : 's'}, so their first ${shared} ciphertext block${shared === 1 ? '' : 's'} are byte-identical. That reveals the messages share a prefix — <em>not</em> the keystream, <em>not</em> the plaintext.`,

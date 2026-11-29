@@ -58,6 +58,7 @@ export function importCtrKey(raw: Uint8Array): Promise<CryptoKey> {
 export function importCbcKey(raw: Uint8Array): Promise<CryptoKey> {
   return crypto.subtle.importKey('raw', ab(raw), { name: 'AES-CBC' }, false, [
     'encrypt',
+    'decrypt',
   ]);
 }
 export function importGcmKey(raw: Uint8Array): Promise<CryptoKey> {
@@ -88,6 +89,20 @@ export async function aesCtrEncrypt(
   return new Uint8Array(out);
 }
 
+/** AES-CTR decryption, kept separate so UI claims can measure a real decrypt. */
+export async function aesCtrDecrypt(
+  key: CryptoKey,
+  counter: Uint8Array,
+  ciphertext: Uint8Array,
+): Promise<Uint8Array> {
+  const out = await crypto.subtle.decrypt(
+    { name: 'AES-CTR', counter: ab(counter), length: 64 },
+    key,
+    ab(ciphertext),
+  );
+  return new Uint8Array(out);
+}
+
 // ── AES-CBC (SP 800-38A) ──
 
 /** AES-CBC with PKCS#7 padding (WebCrypto default). `iv` is 16 bytes. */
@@ -100,6 +115,20 @@ export async function aesCbcEncrypt(
     { name: 'AES-CBC', iv: ab(iv) },
     key,
     ab(plaintext),
+  );
+  return new Uint8Array(out);
+}
+
+/** AES-CBC decryption with WebCrypto's PKCS#7 removal. */
+export async function aesCbcDecrypt(
+  key: CryptoKey,
+  iv: Uint8Array,
+  ciphertext: Uint8Array,
+): Promise<Uint8Array> {
+  const out = await crypto.subtle.decrypt(
+    { name: 'AES-CBC', iv: ab(iv) },
+    key,
+    ab(ciphertext),
   );
   return new Uint8Array(out);
 }
