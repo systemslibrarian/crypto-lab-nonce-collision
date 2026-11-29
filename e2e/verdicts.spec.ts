@@ -50,6 +50,7 @@ test('the scoreboard follows the run, not the toggle', async ({ page }) => {
   await page.goto('.');
   await page.locator('#run-all-reuse').click();
   await expect(page.locator('#scoreboard')).toContainText('XOR over overlap', { timeout: 30_000 });
+  await expect(page.locator('#scoreboard')).toContainText('Prefix equality', { timeout: 30_000 });
   const reuse = (await page.locator('#scoreboard').innerText()).replace(/\s+/g, ' ');
 
   await page.locator('#run-all-fresh').click();
