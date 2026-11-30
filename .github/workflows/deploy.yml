@@ -17,9 +17,6 @@ concurrency:
   cancel-in-progress: true
 
 # Scope the focused checks to this push of the reviewed lesson.
-env:
-  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '0e69bc76f6625fec060ca646bb8c9b0dc4337499' }}
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -28,21 +25,12 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: Verify the reviewed application commit
-        if: env.REVIEWED_FIX == 'true'
-        run: |
-          test "$(git rev-parse HEAD^)" = '03ca6c840a9077b0ae3551b6d40770890f8fc553'
-          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml'
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Test the reviewed lesson correction
-        if: env.REVIEWED_FIX == 'true'
-        run: npx --no-install vitest run src/crypto/nonce.test.ts
       - name: Unit tests + spec KATs
-        if: env.REVIEWED_FIX != 'true'
         run: npm test
       - name: Build
         run: npm run build
@@ -51,19 +39,8 @@ jobs:
         # WebCrypto and layout do, and "works in every engine" is a claim this repo
         # publishes to instructors. One apt step, not three.
         run: npx playwright install --with-deps chromium firefox webkit
-      - name: Check the corrected student activity
-        if: env.REVIEWED_FIX == 'true'
-        run: npx --no-install playwright test --project=chromium e2e/probability.spec.ts
       - name: Accessibility gate (axe-core, WCAG A/AA, both themes)
-        if: env.REVIEWED_FIX != 'true'
         run: npm run test:a11y
-      - name: Compare the complete site with the tested build
-        if: env.REVIEWED_FIX == 'true'
-        working-directory: dist
-        run: |
-          set -euo pipefail
-          actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
-          test "${actual%% *}" = '84c8cdd71b264930494dcd9e08d061f50f2908294370b4c690e8a0b6dc92f39f'
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
