@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -11,7 +11,21 @@ const target = 'src/crypto/ctr-challenge.ts';
 const original = readFileSync(join(root, target), 'utf8');
 const digest = text => createHash('sha256').update(text).digest('hex');
 const originalSha256 = digest(original);
-const evidence = { baselinePassed: 0, source: target, originalSha256, mutations: [], restored: false, allKilled: false };
+const lockedRunner = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8')).packages['node_modules/crypto-lab-hidden-bit'];
+const evidence = {
+  recordedAt: new Date().toISOString(),
+  baselinePassed: 0,
+  baselineBuildPassed: false,
+  validationCommand: 'npm run build (tsc && vite build)',
+  source: target,
+  originalSha256,
+  testsSha256: digest(readFileSync(join(root, 'src/crypto/ctr-challenge.test.ts'), 'utf8')),
+  runnerSha256: digest(readFileSync(fileURLToPath(import.meta.url), 'utf8')),
+  sharedRunner: { resolved: lockedRunner.resolved, integrity: lockedRunner.integrity },
+  mutations: [],
+  restored: false,
+  allKilled: false,
+};
 const owners = {
   'inverted actual scorer': 'accepts the actual worked attack and rejects its inverted answer in world 0',
   'reversed real/random worlds': 'matches NIST SP 800-38A F.5.5 across all four AES-256 CTR blocks',
@@ -23,6 +37,8 @@ const owners = {
   'forgotten sticky failure': 'keeps a primitive failure fatal in world 0',
   'constant random-world replies': 'holds one key within world 0 and performs both AES and random sampling on every query',
   'scored with pending query': 'rejects a result with an outstanding query, even if the student ignores the request',
+  'random-world response becomes a plain Array': 'null construction exposes identical non-byte response observations in both worlds',
+  'world-dependent oracle error message': 'null construction exposes identical exact errors for every invalid input and ninth query',
 };
 const mutations = [
   ['inverted actual scorer', 'won: guess === bit,', 'won: guess !== bit,'],
@@ -35,7 +51,21 @@ const mutations = [
   ['forgotten sticky failure', 'if (failure) throw failure;', 'if (false) throw failure;'],
   ['constant random-world replies', 'const random = freshBytes(message.length);', 'const random = freshBytes(message.length).fill(0);'],
   ['scored with pending query', "if (pending !== 0) return fail(new Error('Await every oracle query before returning an answer.'));", "if (false) return fail(new Error('Await every oracle query before returning an answer.'));"],
+  ['random-world response becomes a plain Array', '(bit === 1 ? real : random).slice()', '(bit === 1 ? real.slice() : (Array.from(random) as unknown as Uint8Array))'],
+  ['world-dependent oracle error message', "failure ??= cause instanceof Error ? cause : new Error('The oracle failed.');", "failure ??= cause instanceof Error ? Object.assign(cause, { message: cause.message + (bit === 1 ? ' (real)' : ' (random)') }) : new Error('The oracle failed.');"],
 ];
+
+function requireBuild(label) {
+  const result = spawnSync('npm', ['run', 'build'], {
+    cwd: temporary,
+    encoding: 'utf8',
+    timeout: 60_000,
+    maxBuffer: 8 * 1024 * 1024,
+  });
+  if (result.error || result.status !== 0) {
+    throw new Error(`${label} did not typecheck and build: ${result.error ?? result.stdout + result.stderr}`);
+  }
+}
 
 function runTests() {
   const reportPath = join(temporary, 'mutation-test-report.json');
@@ -59,8 +89,12 @@ function runTests() {
 
 try {
   cpSync(join(root, 'src'), join(temporary, 'src'), { recursive: true });
-  for (const file of ['package.json', 'tsconfig.json', 'vitest.config.ts']) cpSync(join(root, file), join(temporary, file));
+  cpSync(join(root, 'e2e'), join(temporary, 'e2e'), { recursive: true });
+  if (existsSync(join(root, 'public'))) cpSync(join(root, 'public'), join(temporary, 'public'), { recursive: true });
+  for (const file of ['package.json', 'tsconfig.json', 'vitest.config.ts', 'vite.config.ts', 'index.html']) cpSync(join(root, file), join(temporary, file));
   symlinkSync(join(root, 'node_modules'), join(temporary, 'node_modules'), 'dir');
+  requireBuild('Baseline');
+  evidence.baselineBuildPassed = true;
   const baseline = runTests();
   if (baseline.code !== 0 || baseline.report.numPassedTests < 1) throw new Error('Baseline tests must pass before checking mutations.');
   evidence.baselinePassed = baseline.report.numPassedTests;
@@ -68,20 +102,41 @@ try {
   for (const [name, before, after] of mutations) {
     if (original.split(before).length !== 2) throw new Error(`Mutation anchor must occur exactly once: ${name}`);
     writeFileSync(join(temporary, target), original.replace(before, after));
-    const compiled = spawnSync(join(root, 'node_modules/.bin/tsc'), ['--noEmit', '--pretty', 'false'], { cwd: temporary, encoding: 'utf8', timeout: 60_000 });
-    if (compiled.error || compiled.status !== 0) throw new Error(`Mutation ${name} did not typecheck: ${compiled.error ?? compiled.stdout + compiled.stderr}`);
+    requireBuild(`Mutation ${name}`);
     const result = runTests();
     if (result.code === 0) throw new Error(`SURVIVED: ${name}`);
     const owner = result.failedAssertions.find(test => test.name.endsWith(owners[name]));
     if (!owner || !owner.messages.some(message => /AssertionError|promise resolved .*rejects/s.test(message))) {
       throw new Error(`Mutation ${name} did not fail its named owning assertion; syntax, import, and unrelated runtime failures do not count.`);
     }
-    evidence.mutations.push({ name, owner: owner.name, failureMessages: owner.messages, typecheckPassed: true, mutatedSha256: digest(readFileSync(join(temporary, target), 'utf8')), killed: true });
+    const record = {
+      name,
+      owner: owner.name,
+      failureMessages: owner.messages,
+      typecheckPassed: true,
+      buildPassed: true,
+      mutatedSha256: digest(readFileSync(join(temporary, target), 'utf8')),
+      restoredSha256: '',
+      restoredPassed: 0,
+      restoredBuildPassed: false,
+      killed: false,
+    };
+    evidence.mutations.push(record);
+    writeFileSync(join(temporary, target), original);
+    record.restoredSha256 = digest(readFileSync(join(temporary, target), 'utf8'));
+    requireBuild(`Restoration after ${name}`);
+    record.restoredBuildPassed = true;
+    const restored = runTests();
+    record.restoredPassed = restored.report.numPassedTests;
+    if (restored.code !== 0 || record.restoredPassed !== evidence.baselinePassed || record.restoredSha256 !== originalSha256) {
+      throw new Error(`Restoration after ${name} did not return to the passing original source.`);
+    }
+    record.killed = true;
     console.log(`KILLED: ${name} (${owner.name}).`);
   }
-  writeFileSync(join(temporary, target), original);
-  const restored = runTests();
-  evidence.restored = restored.code === 0 && digest(readFileSync(join(root, target), 'utf8')) === originalSha256;
+  evidence.restored = digest(readFileSync(join(temporary, target), 'utf8')) === originalSha256
+    && digest(readFileSync(join(root, target), 'utf8')) === originalSha256
+    && evidence.mutations.every(mutation => mutation.restoredBuildPassed && mutation.restoredPassed === evidence.baselinePassed);
   if (!evidence.restored) throw new Error('The restored tests or original source integrity check failed.');
   evidence.allKilled = evidence.mutations.length === mutations.length;
   console.log(`All ${mutations.length} student-game mutations were detected by executed tests.`);

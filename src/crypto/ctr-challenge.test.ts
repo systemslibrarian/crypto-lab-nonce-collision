@@ -260,3 +260,151 @@ describe('query failures, abstention and closed games', () => {
     expect(() => game.finish(1)).toThrow('invalid ciphertext length');
   });
 });
+
+describe('test-only null construction observation contract', () => {
+  function nullPlatform(bit: 0 | 1) {
+    let setupDraw = 0;
+    const draws: { kind: 'entropy' | 'null-encryption'; length: number }[] = [];
+    const uniform = (length: number): Uint8Array => crypto.getRandomValues(new Uint8Array(length));
+    const platform: CtrChallengePlatform = {
+      randomBytes: length => {
+        draws.push({ kind: 'entropy', length });
+        const bytes = uniform(length);
+        // Condition on the chosen world only; all response bytes in both
+        // branches follow the same fresh, independent uniform sampling law.
+        if (setupDraw++ === 2) bytes[0] = bit;
+        return bytes;
+      },
+      importKey: importCtrKey,
+      encrypt: async (_key, _counter, message) => {
+        draws.push({ kind: 'null-encryption', length: message.length });
+        return uniform(message.length);
+      },
+    };
+    return { platform, draws };
+  }
+
+  type ProbeOracle = Readonly<Record<string, (argument: unknown) => Promise<unknown>>>;
+
+  // One probing program is used unchanged in both worlds. It records public
+  // object/error observations and deliberately omits the random byte values.
+  async function probe(oracle: ProbeOracle, messages: readonly unknown[]) {
+    const observations = [];
+    for (const message of messages) {
+      try {
+        const value = await oracle.encrypt(message);
+        const response = (value !== null && typeof value === 'object' ? value : {}) as {
+          constructor?: { name?: string };
+          length?: number;
+          byteLength?: number;
+          byteOffset?: number;
+          buffer?: { byteLength?: number };
+        };
+        observations.push({
+          kind: 'response',
+          constructor: response.constructor?.name ?? null,
+          type: Object.prototype.toString.call(value),
+          isUint8Array: value instanceof Uint8Array,
+          isArray: Array.isArray(value),
+          length: response.length ?? null,
+          byteLength: response.byteLength ?? null,
+          bufferByteLength: response.buffer?.byteLength ?? null,
+          byteOffset: response.byteOffset ?? null,
+          keys: Object.keys(response),
+        });
+      } catch (cause) {
+        const error = cause as { constructor?: { name?: string }; name?: string; message?: string };
+        observations.push({
+          kind: 'error',
+          constructor: error?.constructor?.name ?? null,
+          type: Object.prototype.toString.call(cause),
+          name: error?.name ?? null,
+          message: error?.message ?? null,
+        });
+      }
+    }
+    return observations;
+  }
+
+  it('null construction exposes identical non-byte response observations in both worlds', async () => {
+    const lengths = [1, 2, 16, 17, 32, 64, 127, 128];
+    const messages = lengths.map((length, index) => index % 2 ? Array(length).fill(index) : new Uint8Array(length).fill(index));
+    const expected = lengths.map(length => ({
+      kind: 'response', constructor: 'Uint8Array', type: '[object Uint8Array]',
+      isUint8Array: true, isArray: false, length, byteLength: length,
+      bufferByteLength: length, byteOffset: 0,
+      keys: Array.from({ length }, (_, index) => String(index)),
+    }));
+    for (const mode of ['restart-counter', 'distinct-nonces'] as const) {
+      const worlds = [];
+      const draws = [];
+      for (const bit of [0, 1] as const) {
+        const fixture = nullPlatform(bit);
+        const game = await createCtrChallenge(mode, fixture.platform);
+        const observed = await probe(game.oracles, messages);
+        expect(observed, `${mode}, b=${bit}: exact public object contract`).toEqual(expected);
+        worlds.push(observed);
+        draws.push(fixture.draws);
+        game.dispose?.();
+      }
+      expect(worlds[0]).toEqual(worlds[1]);
+      expect(draws[0]).toEqual(draws[1]);
+      expect(draws[0]).toEqual([
+        { kind: 'entropy', length: 32 }, { kind: 'entropy', length: 16 }, { kind: 'entropy', length: 1 },
+        ...lengths.flatMap(length => [{ kind: 'null-encryption', length }, { kind: 'entropy', length }]),
+      ]);
+    }
+  });
+
+  it('null construction exposes identical exact errors for every invalid input and ninth query', async () => {
+    const typeMessage = 'encrypt expects a Uint8Array or a dense array of integer bytes.';
+    const rangeMessage = 'Each message must contain 1 through 128 bytes.';
+    const byteMessage = 'Every message element must be an integer byte from 0 through 255.';
+    const invalid = [
+      ...[null, undefined, '', {}, new Uint16Array([0]), new DataView(new ArrayBuffer(1))]
+        .map(input => ({ input, constructor: 'TypeError', message: typeMessage })),
+      ...[[], new Uint8Array(0), new Uint8Array(129), Array(129).fill(0)]
+        .map(input => ({ input, constructor: 'RangeError', message: rangeMessage })),
+      ...[[-1], [256], [0.5], [NaN], [Infinity], ['0'], [undefined], [[0]], new Array(1), [1, , 3]]
+        .map(input => ({ input, constructor: 'TypeError', message: byteMessage })),
+    ];
+    for (const mode of ['restart-counter', 'distinct-nonces'] as const) {
+      for (const [index, entry] of invalid.entries()) {
+        const expected = { kind: 'error', constructor: entry.constructor, type: '[object Error]', name: entry.constructor, message: entry.message };
+        const worlds = [];
+        for (const bit of [0, 1] as const) {
+          const fixture = nullPlatform(bit);
+          const game = await createCtrChallenge(mode, fixture.platform);
+          // A valid follow-up still observes the same sticky failure.
+          const observed = await probe(game.oracles, [entry.input, new Uint8Array([0])]);
+          expect(observed, `${mode}, invalid input ${index}, b=${bit}`).toEqual([expected, expected]);
+          expect(fixture.draws).toEqual([{ kind: 'entropy', length: 32 }, { kind: 'entropy', length: 16 }, { kind: 'entropy', length: 1 }]);
+          worlds.push(observed);
+          game.dispose?.();
+        }
+        expect(worlds[0]).toEqual(worlds[1]);
+      }
+
+      const limitError = {
+        kind: 'error', constructor: 'RangeError', type: '[object Error]', name: 'RangeError',
+        message: 'This game allows at most 8 encryption queries.',
+      };
+      const worlds = [];
+      const draws = [];
+      for (const bit of [0, 1] as const) {
+        const fixture = nullPlatform(bit);
+        const game = await createCtrChallenge(mode, fixture.platform);
+        const observed = await probe(game.oracles, Array.from({ length: 10 }, () => new Uint8Array([0])));
+        expect(observed.slice(0, 8).every(value => value.kind === 'response')).toBe(true);
+        expect(observed.slice(8), `${mode}, ninth query and later retry, b=${bit}`).toEqual([limitError, limitError]);
+        expect(fixture.draws.filter(draw => draw.kind === 'null-encryption')).toHaveLength(8);
+        expect(fixture.draws.filter(draw => draw.kind === 'entropy')).toHaveLength(11);
+        worlds.push(observed);
+        draws.push(fixture.draws);
+        game.dispose?.();
+      }
+      expect(worlds[0]).toEqual(worlds[1]);
+      expect(draws[0]).toEqual(draws[1]);
+    }
+  });
+});
