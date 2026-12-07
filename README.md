@@ -28,6 +28,7 @@ A nonce ("number used once") or initialization vector (IV) is a public input who
 5. **Why the forgeries work.** Step through two construction-specific cancellations: GCM XORs two same-nonce tags to remove its repeated mask; Poly1305 subtracts tags modulo 2¹²⁸ to remove its additive `s`. The GCM exhibit explicitly uses empty associated data, equal-length single-block ciphertexts and full 128-bit tags, so its shared padded-AAD and length terms cancel too. The panel is **computed, not drawn**: pressing it encrypts (or MACs) two probes under a fresh key and one reused nonce, derives the shared term from *each* tag independently, prints both, and checks the appropriate equation. Press again and every number changes, because every number came from that run.
 6. **Where nonces repeat.** Live birthday-bound math for random nonces (32/64/96-bit), the SP 800-38D 2³² random-IV ceiling, and the counter-rewind failure (VM snapshot / fork).
 7. **The mitigation, in-frame.** A compact AES-GCM vs AES-GCM-SIV contrast (described from RFC 8452 — SIV is deliberately *not* implemented here) explains that the synthetic tag binds plaintext and associated data. Equality is compared with key, nonce and associated data held fixed, before linking to [Nonce Guard](https://systemslibrarian.github.io/crypto-lab-nonce-guard/) for the live side-by-side.
+8. **Attack Challenge.** Write an encrypt-only AES-CTR real-or-random distinguisher in the browser. The first construction restarts the same counter on every query; the repaired control uses distinct high 64-bit nonces and a zero low counter, so long messages cannot overlap across queries. Each game has a fresh key, counter starting point and challenge bit, with eight queries of 1–128 bytes. The shared workspace reports conditional counts, signed advantage, a Wilson interval, complete batch history, and exportable evidence. Public 16-byte and one-byte worked attacks connect the XOR relation with an exact probability calculation. See the [student and instructor worksheet](docs/attack-challenge.md).
 
 ## When to Use It
 
@@ -64,6 +65,7 @@ npm install
 npm run dev        # Vite dev server
 npm run build      # type-check + production build to dist/
 npm test           # Vitest unit + KAT suite
+npm run test:student-mutations # actual student-game scorer and policy mutations
 npm run test:a11y  # axe-core WCAG gate against the built site (needs: npx playwright install chromium)
 ```
 
@@ -89,10 +91,13 @@ The Vitest suite (`npm test`) includes these spec known-answer tests:
 | ChaCha20-Poly1305 AEAD | RFC 8439 §2.8.2 | `src/crypto/aead.test.ts` |
 | GHASH field math | cross-checked vs an independent GHASH reference | `src/crypto/gf128.test.ts` |
 | AES-256 `E_K(0¹²⁸)` (GHASH subkey `H`) | GCM spec (McGrew & Viega) Appendix B, Test Case 13 | `src/crypto/aes.test.ts` |
+| AES-256 CTR, all four blocks | NIST SP 800-38A F.5.5; also checked against Node AES | `src/crypto/ctr-challenge.test.ts` |
 
 Beyond the KATs, the suite proves the attacks are real: the forbidden attack recovers `H` byte-for-byte over random keys and the forged blob is accepted by **WebCrypto's own** AES-GCM verifier; the Poly1305 recovery reproduces the true `(r, s)` and the forged tag is accepted by the real verifier; unique nonces provably do **not** recover either key.
 
 The CBC predictable-IV test independently cross-checks the WebCrypto demonstration against Node's AES-CBC for the known `P₁ ⊕ IV₁ = P₂ ⊕ IV₂` relation, checks distinct IVs and plaintexts, and compares a third IV drawn after plaintext commitment. The browser regression test checks the rendered distinct-IV and random-control outcomes and public source links.
+
+The student CTR challenge tests the actual checked-in attack and its inverted answer, all 256 one-byte random-world differences, fresh per-game state, eight disjoint nonce ranges, sticky query failures, missing answers and cancellation. Its mutation gate deliberately damages the actual scorer and game policies and requires test failures. Browser checks cover complete, failed, stopped and retired states, JSON export, and desktop/mobile accessibility in the lab's dark theme. The editor, isolation and statistics come from the commit-pinned **root** `crypto-lab-hidden-bit` Git package through its public `experiments` and `experiments/style.css` exports; each consuming build bundles those assets locally.
 
 **Accessibility is gated in CI.** `@axe-core/playwright` scans the production build for zero WCAG 2.1 A/AA violations in **both** themes — driving the demo into its ALARM/LEAK states first — and the GitHub Pages deploy is blocked if it fails.
 

@@ -1,4 +1,5 @@
 import './style.css';
+import { mountCtrChallenge } from './student-challenge.ts';
 import {
   importCtrKey,
   importCbcKey,
@@ -682,6 +683,7 @@ function applyWorkingCrib(): void {
 //  wire-up
 // ════════════════════════════════════════════════════════════════════════
 function init(): void {
+  mountCtrChallenge();
   $('cd-encrypt').addEventListener('click', () => void encryptForReveal());
   $('cd-crib').addEventListener('input', updateCribDrag);
   $('cd-offset').addEventListener('input', updateCribDrag);

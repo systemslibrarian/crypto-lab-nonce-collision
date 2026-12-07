@@ -127,6 +127,41 @@ body {
 @media (max-width:640px){.cl-hero{flex-direction:column;}.cl-hero-why{flex-basis:auto;width:100%;}.cl-hero-main{flex-basis:auto;min-width:0;}}
 
 /* --- Page-section nav --- */
+#attack-challenge.student-workspace {
+  --student-bg: var(--background);
+  --student-bg-raised: var(--surface-alt);
+  --student-surface: var(--surface);
+  --student-surface-2: var(--surface-alt);
+  --student-surface-3: var(--code-bg);
+  --student-border: var(--border);
+  --student-border-strong: var(--control-border);
+  --student-accent: var(--accent-strong);
+  --student-accent-hover: var(--accent-text);
+  --student-accent-ink: var(--on-accent);
+  --student-neutral: var(--text-muted);
+  --student-neutral-bg: var(--surface-alt);
+  --student-warning: var(--warn-text);
+  --student-warning-bg: var(--surface-alt);
+  --student-alarm: var(--broken-text);
+  --student-alarm-bg: var(--surface-alt);
+  --student-alarm-ink: var(--broken-text);
+  --student-ok: var(--safe-text);
+  --student-ok-bg: var(--surface-alt);
+  --student-ok-ink: var(--safe-text);
+  --student-display: var(--sans);
+  padding: clamp(.85rem, 2.5vw, 1.5rem);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  scroll-margin-top: 5rem;
+}
+#attack-challenge.student-workspace .action-btn.primary:hover {
+  background-color: var(--accent-strong);
+  filter: none;
+}
+#attack-challenge.student-workspace .student-reference-code code {
+  padding: 0;
+  background-color: transparent;
+}
 nav[aria-label='Page sections'] { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem; }
 nav[aria-label='Page sections'] a {
   font-family: var(--mono); font-size: 0.8rem; padding: 0.35rem 0.75rem; border-radius: 6px;

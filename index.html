@@ -147,6 +147,7 @@
       <nav aria-label="Page sections">
         <a href="#intro">What is a nonce?</a>
         <a href="#reveal">The XOR reveal</a>
+        <a href="#attack-challenge">Attack Challenge</a>
         <a href="#outcomes">Four outcomes</a>
         <a href="#algebra">Why forgery works</a>
         <a href="#sources">Where nonces repeat</a>
@@ -226,6 +227,8 @@
         </section>
 
         <!-- ============ FOUR OUTCOMES (per-construction consequence) ============ -->
+        <section id="attack-challenge" aria-label="Student Attack Challenge"></section>
+
         <section id="outcomes" aria-labelledby="outcomes-heading">
           <h2 id="outcomes-heading">Same mistake, four outcomes</h2>
           <p class="section-lead">Reusing a counter block, nonce, or CBC IV under the same key lands differently on each construction. Flip a card from fresh to <strong>reused</strong>, run it, and read <strong>two separate indicators</strong>: what the cipher's own function <em>returned</em>, and the <strong>security verdict</strong>. They are not the same thing. A tag can verify as <span class="inline-valid">VALID</span> and still be a forgery — that reads as an <span class="inline-alarm">ALARM</span>, never a success. The separate CBC exhibit below also tests predictable, distinct IVs.</p>

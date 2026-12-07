@@ -54,6 +54,16 @@ jobs:
       - run: npm ci
       - name: Unit tests + spec KATs
         run: npm test
+      - name: Student challenge scorer and game mutations
+        run: npm run test:student-mutations
+      - name: Preserve student challenge mutation evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: student-challenge-mutations-${{ github.sha }}
+          path: test-results/student-challenge-mutations.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Build
         run: npm run build
       - name: Install Playwright browser
