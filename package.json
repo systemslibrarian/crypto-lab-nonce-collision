@@ -23,6 +23,6 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "crypto-lab-hidden-bit": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#3e8d83cefb86f63d8526b5fd3c25f6b37a2acde6"
+    "crypto-lab-hidden-bit": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#38f1b6d98a57006bd41b9d0e84c986d4c8ad878c"
   }
 }
