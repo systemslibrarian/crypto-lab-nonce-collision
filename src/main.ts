@@ -1,5 +1,6 @@
 import './style.css';
 import { mountCtrChallenge } from './student-challenge.ts';
+import { readingSectionMarkup } from './reading.ts';
 import {
   importCtrKey,
   importCbcKey,
@@ -684,6 +685,17 @@ function applyWorkingCrib(): void {
 // ════════════════════════════════════════════════════════════════════════
 function init(): void {
   mountCtrChallenge();
+  const reading = document.getElementById('lecture-reading');
+  if (!reading) throw new Error('Missing Further reading section.');
+  reading.innerHTML = readingSectionMarkup();
+
+  const redirectLegacyChallengeHash = (): void => {
+    if (location.hash !== '#attack-challenge' && location.hash !== '#student-adversary') return;
+    history.replaceState(null, '', '#challenge');
+    document.getElementById('challenge')?.scrollIntoView({ block: 'start' });
+  };
+  redirectLegacyChallengeHash();
+  window.addEventListener('hashchange', redirectLegacyChallengeHash);
   $('cd-encrypt').addEventListener('click', () => void encryptForReveal());
   $('cd-crib').addEventListener('input', updateCribDrag);
   $('cd-offset').addEventListener('input', updateCribDrag);

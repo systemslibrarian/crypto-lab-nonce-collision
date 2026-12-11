@@ -12,6 +12,8 @@ Reuse one nonce under one key across AES-CTR, AES-GCM, ChaCha20-Poly1305, and AE
 
 A nonce ("number used once") or initialization vector (IV) is a public input whose security requirement depends on the mode. AES-CTR must not repeat a counter block under one key; AES-GCM and ChaCha20-Poly1305 require nonce uniqueness under one key. AES-CBC requires an IV that an attacker cannot predict before choosing the plaintext. CBC IV reuse leaks shared-prefix equality, and a *different but predictable* IV can also enable a chosen-plaintext first-block comparison. The lab runs each construction against real encryption and reports the primitive's result separately from the security verdict.
 
+The **Challenge** lets students write the restarted-counter distinguisher in Python, run it against the same browser AES-CTR oracle, and compare its measured success with a repaired distinct-nonce control. JavaScript remains as this lab’s permitted legacy toggle, with Python selected by default.
+
 - **AES-CTR / AES-CBC** — NIST SP 800-38A, run in your browser's WebCrypto engine.
 - **AES-GCM** — NIST SP 800-38D, including the IV-uniqueness requirement.
 - **ChaCha20-Poly1305** — RFC 8439, hand-rolled (the keystream and the Poly1305 polynomial MAC are the teaching subject, so they are inspectable, not hidden in a library).
@@ -28,7 +30,8 @@ A nonce ("number used once") or initialization vector (IV) is a public input who
 5. **Why the forgeries work.** Step through two construction-specific cancellations: GCM XORs two same-nonce tags to remove its repeated mask; Poly1305 subtracts tags modulo 2¹²⁸ to remove its additive `s`. The GCM exhibit explicitly uses empty associated data, equal-length single-block ciphertexts and full 128-bit tags, so its shared padded-AAD and length terms cancel too. The panel is **computed, not drawn**: pressing it encrypts (or MACs) two probes under a fresh key and one reused nonce, derives the shared term from *each* tag independently, prints both, and checks the appropriate equation. Press again and every number changes, because every number came from that run.
 6. **Where nonces repeat.** Live birthday-bound math for random nonces (32/64/96-bit), the SP 800-38D 2³² random-IV ceiling, and the counter-rewind failure (VM snapshot / fork).
 7. **The mitigation, in-frame.** A compact AES-GCM vs AES-GCM-SIV contrast (described from RFC 8452 — SIV is deliberately *not* implemented here) explains that the synthetic tag binds plaintext and associated data. Equality is compared with key, nonce and associated data held fixed, before linking to [Nonce Guard](https://systemslibrarian.github.io/crypto-lab-nonce-guard/) for the live side-by-side.
-8. **Attack Challenge.** Write an encrypt-only AES-CTR real-or-random distinguisher in the browser. The first construction restarts the same counter on every query; the repaired control uses distinct high 64-bit nonces and a zero low counter, so long messages cannot overlap across queries. Each game has a fresh key, counter starting point and challenge bit, with eight queries of 1–128 bytes. The shared workspace reports conditional counts, signed advantage, a Wilson interval, complete batch history, and exportable evidence. Public 16-byte and one-byte worked attacks connect the XOR relation with an exact probability calculation. See the [student and instructor worksheet](docs/attack-challenge.md).
+8. **Challenge.** Write an encrypt-only AES-CTR real-or-random distinguisher in Python and run it in a deadline-enforced worker against the browser oracle. The first construction restarts the same counter on every query; the repaired control uses distinct high 64-bit nonces and a zero low counter, so long messages cannot overlap across queries. Each game has a fresh key, counter starting point and challenge bit, with eight queries of 1–128 bytes. The shared workspace reports conditional counts, signed advantage, a Wilson interval, complete batch history, and exportable evidence. Public 16-byte and one-byte worked attacks connect the XOR relation with an exact probability calculation. A downloadable home-practice kit independently mirrors the game with Python’s `cryptography` package. See the [student and instructor worksheet](docs/attack-challenge.md).
+9. **Further reading.** A visible source list after the exhibits maps each construction, attack, mitigation, and Challenge claim to the selected library paper or standard and its verified DOI or official stable URL.
 
 ## When to Use It
 
@@ -67,7 +70,22 @@ npm run build      # type-check + production build to dist/
 npm test           # Vitest unit + KAT suite
 npm run test:student-mutations # actual student-game scorer and policy mutations
 npm run test:a11y  # axe-core WCAG gate against the built site (needs: npx playwright install chromium)
+cd python && python -m pip install cryptography
+python run_game.py solutions/restarted_counter.py --trials 200
 ```
+
+The downloadable `python/` kit contains `oracle.py`, `run_game.py`, starters,
+solutions, fixtures, tests, and a README. Its AES-256-CTR fixture is the same
+four-block NIST SP 800-38A F.5.5 vector independently reproduced by the browser
+implementation, Node/OpenSSL, and Python `cryptography`.
+
+## Primary Sources
+
+- **XOR reveal and Challenge.** M J Dworkin, “Recommendation for Block Cipher Modes of Operation: Methods and Techniques,” NIST Special Publication 800-38A, 2001. [doi:10.6028/nist.sp.800-38a](https://doi.org/10.6028/nist.sp.800-38a). M. Bellare, A. Desai, E. Jokipii and P. Rogaway, “A Concrete Security Treatment of Symmetric Encryption,” Proceedings 38th Annual Symposium on Foundations of Computer Science, 1997, pp. 394–403. [doi:10.1109/SFCS.1997.646128](https://doi.org/10.1109/SFCS.1997.646128).
+- **GCM outcomes and nonce-reuse algebra.** M J Dworkin, “Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC,” NIST Special Publication 800-38D, 2007. [doi:10.6028/nist.sp.800-38d](https://doi.org/10.6028/nist.sp.800-38d). Hanno Böck, Aaron Zauner, Sean Devlin, Juraj Somorovsky and Philipp Jovanovic, “Nonce-Disrespecting Adversaries: Practical Forgery Attacks on GCM in TLS,” 10th USENIX Workshop on Offensive Technologies (WOOT 16), 2016. [Official source (no DOI)](https://www.usenix.org/conference/woot16/workshop-program/presentation/bock). John Mattsson and Magnus Westerlund, “Authentication Key Recovery on Galois/Counter Mode (GCM),” Progress in Cryptology – AFRICACRYPT 2016, 2016, pp. 127–143. [doi:10.1007/978-3-319-31517-1_7](https://doi.org/10.1007/978-3-319-31517-1_7).
+- **ChaCha20-Poly1305 outcomes and algebra.** Y. Nir and A. Langley, “ChaCha20 and Poly1305 for IETF Protocols,” RFC 8439, 2018. [doi:10.17487/rfc8439](https://doi.org/10.17487/rfc8439). Jean Paul Degabriele, Jérôme Govinden, Felix Günther and Kenneth G. Paterson, “The Security of ChaCha20-Poly1305 in the Multi-User Setting,” Proceedings of the 2021 ACM SIGSAC Conference on Computer and Communications Security, 2021, pp. 1981–2003. [doi:10.1145/3460120.3484814](https://doi.org/10.1145/3460120.3484814).
+- **Collision estimates.** John Preuß Mattsson, “Collision-Based Attacks on Block Cipher Modes — Exploiting Collisions and Their Absence,” Cryptology ePrint Archive, Paper 2024/1111, 2024. [Official source (no DOI)](https://eprint.iacr.org/2024/1111).
+- **Misuse-resistant mitigation.** S. Gueron, A. Langley and Y. Lindell, “AES-GCM-SIV: Nonce Misuse-Resistant Authenticated Encryption,” RFC 8452, 2019. [doi:10.17487/rfc8452](https://doi.org/10.17487/rfc8452).
 
 ## Related Demos
 
@@ -80,7 +98,7 @@ npm run test:a11y  # axe-core WCAG gate against the built site (needs: npx playw
 
 ## Build & Verify
 
-The Vitest suite (`npm test`) includes these spec known-answer tests:
+The Vitest suite currently runs **103 tests in 12 files** (`npm test`) and includes these spec known-answer tests:
 
 | Vector | Source | File |
 | --- | --- | --- |
@@ -97,7 +115,7 @@ Beyond the KATs, the suite proves the attacks are real: the forbidden attack rec
 
 The CBC predictable-IV test independently cross-checks the WebCrypto demonstration against Node's AES-CBC for the known `P₁ ⊕ IV₁ = P₂ ⊕ IV₂` relation, checks distinct IVs and plaintexts, and compares a third IV drawn after plaintext commitment. The browser regression test checks the rendered distinct-IV and random-control outcomes and public source links.
 
-The student CTR challenge tests the actual checked-in attack and its inverted answer, all 256 one-byte random-world differences, fresh per-game state, eight disjoint nonce ranges, sticky query failures, missing answers and cancellation. Its mutation gate deliberately damages the actual scorer and game policies and requires test failures. Browser checks cover complete, failed, stopped and retired states, JSON export, and desktop/mobile accessibility in the lab's dark theme. The editor, isolation and statistics come from the commit-pinned **root** `crypto-lab-hidden-bit` Git package through its public `experiments` and `experiments/style.css` exports; each consuming build bundles those assets locally.
+The student CTR Challenge tests the actual checked-in Python and JavaScript attacks and their inverted answers, all 256 one-byte random-world differences, fresh per-game state, eight disjoint nonce ranges, sticky query failures, missing answers and cancellation. Named fail-closed browser checks cover Python runtime-load failure, student exceptions, wrong return types, external timeout and recovery, and oversized share code. Browser checks also cover complete, failed, stopped and retired states, deliberate reruns, duplicate submissions, legacy deep links, JSON export, and desktop/mobile accessibility against both maintained palettes. The editor, worker isolation, statistics, and Further reading renderer come from the exact commit-pinned **root** `crypto-lab-hidden-bit` package release `2026.12.10.1`; Pyodide is pinned at `314.0.8` and self-hosted under this lab’s Vite base path.
 
 A test-only null construction makes the real encryption branch return the same fresh, independent uniform byte distribution as the random branch. One unchanged probing program runs in both worlds and checks the exact public response representation, buffer size and offset, enumerable keys, and the type and message of every invalid-input and ninth-query error. The production construction remains AES-CTR. Two source mutations deliberately leak the world through a plain Array response or an error message; the gate requires the corresponding named assertion to reject each fault.
 

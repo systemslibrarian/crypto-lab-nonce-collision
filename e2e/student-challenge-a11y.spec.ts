@@ -2,14 +2,14 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 async function scan(page: Page, label: string): Promise<void> {
-  const result = await new AxeBuilder({ page }).include('#attack-challenge').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  const result = await new AxeBuilder({ page }).include('#challenge').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(result.violations, label).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${label}: no horizontal document overflow`).toBe(true);
 }
 
-// Nonce Collision intentionally pins dark mode before first paint; test the
-// offered product theme, rather than forcing an unavailable light-mode state.
-for (const theme of ['dark'] as const) {
+// The product remains dark-only, but both maintained theme token sets must
+// render the shared Challenge accessibly.
+for (const theme of ['dark', 'light'] as const) {
   for (const width of [1280, 380]) {
     test(`student challenge accessible states: ${theme}, ${width}px`, async ({ page }, testInfo) => {
       test.setTimeout(180_000);
@@ -18,6 +18,7 @@ for (const theme of ['dark'] as const) {
       const errors: string[] = [];
       page.on('pageerror', error => errors.push(error.message));
       await page.goto('./');
+      await page.evaluate(value => document.documentElement.setAttribute('data-theme', value), theme);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'ready');
       await scan(page, 'ready');
@@ -26,7 +27,8 @@ for (const theme of ['dark'] as const) {
       await page.locator('#student-step').click();
       await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'step');
       await scan(page, 'worked attack and committed result');
-      await page.locator('#attack-challenge').screenshot({ path: testInfo.outputPath(`attack-challenge-${theme}-${width}.png`) });
+      await page.locator('#challenge').screenshot({ path: testInfo.outputPath(`challenge-${theme}-${width}.png`) });
+      await page.locator('input[name="student-language"][value="javascript"]').check();
       await page.locator('#student-code').fill('async function attack(oracle) { await oracle.encrypt([]); return 1; }');
       await scan(page, 'retired result');
       await page.locator('#student-run').click();

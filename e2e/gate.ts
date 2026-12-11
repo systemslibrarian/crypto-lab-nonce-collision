@@ -248,6 +248,9 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   /* Not page.goto: a suite that navigates and starts asserting cannot
    * tell this lab's server from anyone else's. See e2e/identity.ts. */
   await assertThisLab(page, '.');
+  // The shipped interface intentionally remains dark-only. Exercise the latent
+  // light token set directly so shared additions cannot regress that palette.
+  if (theme === 'light') await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
   expect(
     await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches),
     'reduced-motion emulation must actually be in effect'

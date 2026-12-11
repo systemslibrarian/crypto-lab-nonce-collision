@@ -127,7 +127,7 @@ body {
 @media (max-width:640px){.cl-hero{flex-direction:column;}.cl-hero-why{flex-basis:auto;width:100%;}.cl-hero-main{flex-basis:auto;min-width:0;}}
 
 /* --- Page-section nav --- */
-#attack-challenge.student-workspace {
+#challenge.student-workspace {
   --student-bg: var(--background);
   --student-bg-raised: var(--surface-alt);
   --student-surface: var(--surface);
@@ -154,11 +154,11 @@ body {
   border-radius: 10px;
   scroll-margin-top: 5rem;
 }
-#attack-challenge.student-workspace .action-btn.primary:hover {
+#challenge.student-workspace .action-btn.primary:hover {
   background-color: var(--accent-strong);
   filter: none;
 }
-#attack-challenge.student-workspace .student-reference-code code {
+#challenge.student-workspace .student-reference-code code {
   padding: 0;
   background-color: transparent;
 }

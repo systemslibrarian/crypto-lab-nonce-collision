@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -16,12 +16,13 @@ const evidence = {
   recordedAt: new Date().toISOString(),
   baselinePassed: 0,
   baselineBuildPassed: false,
-  validationCommand: 'npm run build (tsc && vite build)',
+  validationCommand: 'npm run build (tsc --noEmit && vite build)',
   source: target,
   originalSha256,
   testsSha256: digest(readFileSync(join(root, 'src/crypto/ctr-challenge.test.ts'), 'utf8')),
   runnerSha256: digest(readFileSync(fileURLToPath(import.meta.url), 'utf8')),
   sharedRunner: { resolved: lockedRunner.resolved, integrity: lockedRunner.integrity },
+  baselineBundle: null,
   mutations: [],
   restored: false,
   allKilled: false,
@@ -67,6 +68,14 @@ function requireBuild(label) {
   }
 }
 
+function entryBundle() {
+  const assets = join(temporary, 'dist', 'assets');
+  const names = readdirSync(assets).filter(name => /^index-[A-Za-z0-9_-]+\.js$/.test(name));
+  if (names.length !== 1) throw new Error(`Expected exactly one index-<hash>.js entry after build; found ${names.join(', ') || 'none'}.`);
+  const name = names[0];
+  return { name, sha256: digest(readFileSync(join(assets, name))) };
+}
+
 function runTests() {
   const reportPath = join(temporary, 'mutation-test-report.json');
   rmSync(reportPath, { force: true });
@@ -90,11 +99,13 @@ function runTests() {
 try {
   cpSync(join(root, 'src'), join(temporary, 'src'), { recursive: true });
   cpSync(join(root, 'e2e'), join(temporary, 'e2e'), { recursive: true });
+  cpSync(join(root, 'python'), join(temporary, 'python'), { recursive: true });
   if (existsSync(join(root, 'public'))) cpSync(join(root, 'public'), join(temporary, 'public'), { recursive: true });
   for (const file of ['package.json', 'tsconfig.json', 'vitest.config.ts', 'vite.config.ts', 'index.html']) cpSync(join(root, file), join(temporary, file));
   symlinkSync(join(root, 'node_modules'), join(temporary, 'node_modules'), 'dir');
   requireBuild('Baseline');
   evidence.baselineBuildPassed = true;
+  evidence.baselineBundle = entryBundle();
   const baseline = runTests();
   if (baseline.code !== 0 || baseline.report.numPassedTests < 1) throw new Error('Baseline tests must pass before checking mutations.');
   evidence.baselinePassed = baseline.report.numPassedTests;
@@ -103,6 +114,8 @@ try {
     if (original.split(before).length !== 2) throw new Error(`Mutation anchor must occur exactly once: ${name}`);
     writeFileSync(join(temporary, target), original.replace(before, after));
     requireBuild(`Mutation ${name}`);
+    const mutatedBundle = entryBundle();
+    if (mutatedBundle.sha256 === evidence.baselineBundle.sha256) throw new Error(`Mutation ${name} did not change the production entry bundle.`);
     const result = runTests();
     if (result.code === 0) throw new Error(`SURVIVED: ${name}`);
     const owner = result.failedAssertions.find(test => test.name.endsWith(owners[name]));
@@ -116,7 +129,9 @@ try {
       typecheckPassed: true,
       buildPassed: true,
       mutatedSha256: digest(readFileSync(join(temporary, target), 'utf8')),
+      mutatedBundle,
       restoredSha256: '',
+      restoredBundle: null,
       restoredPassed: 0,
       restoredBuildPassed: false,
       killed: false,
@@ -126,9 +141,10 @@ try {
     record.restoredSha256 = digest(readFileSync(join(temporary, target), 'utf8'));
     requireBuild(`Restoration after ${name}`);
     record.restoredBuildPassed = true;
+    record.restoredBundle = entryBundle();
     const restored = runTests();
     record.restoredPassed = restored.report.numPassedTests;
-    if (restored.code !== 0 || record.restoredPassed !== evidence.baselinePassed || record.restoredSha256 !== originalSha256) {
+    if (restored.code !== 0 || record.restoredPassed !== evidence.baselinePassed || record.restoredSha256 !== originalSha256 || record.restoredBundle.sha256 !== evidence.baselineBundle.sha256) {
       throw new Error(`Restoration after ${name} did not return to the passing original source.`);
     }
     record.killed = true;
@@ -142,6 +158,9 @@ try {
   console.log(`All ${mutations.length} student-game mutations were detected by executed tests.`);
 } finally {
   mkdirSync(join(root, 'test-results'), { recursive: true });
-  writeFileSync(join(root, 'test-results/student-challenge-mutations.json'), JSON.stringify(evidence, null, 2) + '\n');
+  mkdirSync(join(root, 'evidence'), { recursive: true });
+  const serialized = JSON.stringify(evidence, null, 2) + '\n';
+  writeFileSync(join(root, 'test-results/student-challenge-mutations.json'), serialized);
+  writeFileSync(join(root, 'evidence/student-challenge-mutations.json'), serialized);
   rmSync(temporary, { recursive: true, force: true });
 }

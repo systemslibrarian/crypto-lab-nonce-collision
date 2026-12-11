@@ -1,4 +1,4 @@
-# Attack Challenge: detecting a restarted AES-CTR counter
+# Challenge: detecting a restarted AES-CTR counter
 
 This worksheet turns the lab's XOR reveal into a student-written real-or-random distinguisher. It is a practice workspace with public solutions and post-game outcomes. It is not a private assessment system.
 
@@ -6,15 +6,14 @@ This worksheet turns the lab's XOR reveal into a student-written real-or-random 
 
 Each independent game samples a fair challenge bit `b`, a fresh AES-256 key, and a fresh 16-byte counter starting point. The bit and key remain fixed during that game. Your program receives one method:
 
-```js
-async function attack(oracle) {
-  const ciphertext = await oracle.encrypt(new Uint8Array([1, 2, 3]));
-  // Inspect responses, then return exactly 0 or 1.
-  return 0;
-}
+```python
+def adversary(oracle) -> int:
+    ciphertext = oracle.encrypt(bytes([1, 2, 3]))
+    # Inspect responses, then return exactly 0 or 1.
+    return 0
 ```
 
-`encrypt` accepts a `Uint8Array` or a dense array of integer bytes. Each message must contain **1 through 128 bytes**. You may make **at most eight queries**, which may be adaptive. Every response is a `Uint8Array` of exactly the message's length.
+`encrypt` accepts `bytes` or a list of integer bytes. Each message must contain **1 through 128 bytes**. You may make **at most eight queries**, which may be adaptive. Every response is `bytes` of exactly the message's length. The retained JavaScript mode uses the same game with an asynchronous `oracle.encrypt` call.
 
 - When `b = 1`, responses are actual AES-CTR ciphertexts under the selected counter policy.
 - When `b = 0`, every valid query returns fresh independent uniform bytes. Repeating a message does not ask a persistent random function for the same value.
@@ -81,7 +80,7 @@ Submit your code, chosen construction, predicted probabilities, exported experim
 
 ## Implementation and verification notes
 
-The shared Hidden Bit root package supplies the editor, results, history, export, and isolated runtime. Every game starts a fresh opaque sandbox iframe and worker; the parent-side adapter retains the private game state. The final verifier compares the committed bit with the actual bit. A new game also samples fresh cryptographic state; fresh worker state alone would not be enough.
+The shared Hidden Bit root package supplies the editor, results, history, export, and isolated runtimes. Python executes in a dedicated worker whose external deadline can terminate an infinite loop; a later attempt starts a clean worker. The parent-side adapter retains the private game state. The final verifier compares the committed bit with the actual bit. A new game also samples fresh cryptographic state; fresh worker state alone would not be enough.
 
 Tests exercise the checked-in worked program and its deliberately inverted answer against that actual verifier in both worlds. Other checks cover the [NIST SP 800-38A F.5.5 AES-256 CTR vector](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38a.pdf), independent Node AES outputs, fresh keys and counters, same-key behavior within a game, exact output lengths, all 256 one-byte XOR differences, the eighth/ninth-query boundary, rejected inputs, pending requests, and disposal. NIST's counter uniqueness requirement and counter generation discussion are in §6.5 and Appendix B of the same publication.
 
@@ -90,3 +89,15 @@ The null-construction checks use the existing test injection seam: the real encr
 `npm run test:student-mutations` checks deliberate changes to the actual world selector, success comparison, key and bit generation, repaired counter policy, query limit, sticky failures, random responses, and pending-request rule. Two further mutations return a plain Array only in the random world or add the world to an oracle error message. It runs in an isolated temporary source copy and requires executed tests to reject every mutation. The ordinary deployment workflow runs this gate in addition to its existing unit, build, and browser checks.
 
 The mutation gate requires every changed program to typecheck and build, then fail a named owning assertion; an import failure or unrelated runtime error does not qualify. After each fault it restores the original source, rebuilds, reruns all challenge tests, and records source hashes and actual assertion messages. [The recorded twelve-mutation run](evidence/student-challenge-mutations.json) passed all twelve checks, with 49 challenge tests passing before and after each restoration. The representation fault fails `null construction exposes identical non-byte response observations in both worlds`; the message fault fails `null construction exposes identical exact errors for every invalid input and ninth query`. Each CI run also retains its own evidence artifact.
+
+## Further reading
+
+- M J Dworkin, “Recommendation for Block Cipher Modes of Operation: Methods and Techniques,” NIST Special Publication 800-38A, 2001. [doi:10.6028/nist.sp.800-38a](https://doi.org/10.6028/nist.sp.800-38a).
+- M J Dworkin, “Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC,” NIST Special Publication 800-38D, 2007. [doi:10.6028/nist.sp.800-38d](https://doi.org/10.6028/nist.sp.800-38d).
+- Hanno Böck, Aaron Zauner, Sean Devlin, Juraj Somorovsky and Philipp Jovanovic, “Nonce-Disrespecting Adversaries: Practical Forgery Attacks on GCM in TLS,” 10th USENIX Workshop on Offensive Technologies (WOOT 16), 2016. [Official source (no DOI)](https://www.usenix.org/conference/woot16/workshop-program/presentation/bock).
+- Y. Nir and A. Langley, “ChaCha20 and Poly1305 for IETF Protocols,” RFC 8439, 2018. [doi:10.17487/rfc8439](https://doi.org/10.17487/rfc8439).
+- Jean Paul Degabriele, Jérôme Govinden, Felix Günther and Kenneth G. Paterson, “The Security of ChaCha20-Poly1305 in the Multi-User Setting,” Proceedings of the 2021 ACM SIGSAC Conference on Computer and Communications Security, 2021, pp. 1981–2003. [doi:10.1145/3460120.3484814](https://doi.org/10.1145/3460120.3484814).
+- M. Bellare, A. Desai, E. Jokipii and P. Rogaway, “A Concrete Security Treatment of Symmetric Encryption,” Proceedings 38th Annual Symposium on Foundations of Computer Science, 1997, pp. 394–403. [doi:10.1109/SFCS.1997.646128](https://doi.org/10.1109/SFCS.1997.646128).
+- John Mattsson and Magnus Westerlund, “Authentication Key Recovery on Galois/Counter Mode (GCM),” Progress in Cryptology – AFRICACRYPT 2016, 2016, pp. 127–143. [doi:10.1007/978-3-319-31517-1_7](https://doi.org/10.1007/978-3-319-31517-1_7).
+- John Preuß Mattsson, “Collision-Based Attacks on Block Cipher Modes — Exploiting Collisions and Their Absence,” Cryptology ePrint Archive, Paper 2024/1111, 2024. [Official source (no DOI)](https://eprint.iacr.org/2024/1111).
+- S. Gueron, A. Langley and Y. Lindell, “AES-GCM-SIV: Nonce Misuse-Resistant Authenticated Encryption,” RFC 8452, 2019. [doi:10.17487/rfc8452](https://doi.org/10.17487/rfc8452).
