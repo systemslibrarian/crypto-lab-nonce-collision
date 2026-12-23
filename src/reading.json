@@ -8,6 +8,14 @@
     "note": "The XOR reveal: Appendix B explains why repeating a complete counter block repeats keystream and exposes corresponding plaintext bytes when the other plaintext is known. Challenge: Appendix B supplies the repeated-counter relation tested by the distinguisher."
   },
   {
+    "label": "The XOR reveal",
+    "citation": "Joshua Mason, Kathryn Watkins, Jason M. Eisner and Adam Stubblefield, “A Natural Language Approach to Automated Cryptanalysis of Two-time Pads,” Proceedings of the 13th ACM Conference on Computer and Communications Security, 2006, pp. 235–244.",
+    "doi": "10.1145/1180405.1180435",
+    "catalogId": "TP067",
+    "checkedUtc": "2026-12-23",
+    "note": "The XOR reveal: Shows that messages encrypted under the same keystream can be recovered automatically when only the type of each message is known, such as an English HTML page, using a statistical language model in place of the guessed words and phrases that crib-dragging in this exhibit relies on."
+  },
+  {
     "label": "Four construction outcomes, Nonce collision sources",
     "citation": "M J Dworkin, “Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC,” NIST Special Publication 800-38D, 2007.",
     "doi": "10.6028/nist.sp.800-38d",
@@ -51,6 +59,22 @@
     "note": "Four construction outcomes: Section 4.3 shows how knowledge of the next CBC IV enables chosen-plaintext compensation. Challenge: The real-or-random definition provides a framework to compare with this lab’s separately defined uniform-byte world."
   },
   {
+    "label": "Four construction outcomes",
+    "citation": "Gregory V. Bard, “A Challenging but Feasible Blockwise-Adaptive Chosen-Plaintext Attack on SSL,” Proceedings of the International Conference on Security and Cryptography (SECRYPT 2006), 2006, pp. 99–109.",
+    "doi": "10.5220/0002104100990109",
+    "catalogId": "EP2006-0136",
+    "checkedUtc": "2026-12-23",
+    "note": "Four construction outcomes: Shows that SSL and TLS 1.0 took each CBC IV after the first from the last ciphertext block of the previous message, so the adversary knew it in advance, and builds a blockwise-adaptive chosen-plaintext attack that recovers low-entropy secret strings; the CBC predictable-IV experiment tests a chosen-plaintext first-block comparison under the same kind of known next IV."
+  },
+  {
+    "label": "Forgery algebra",
+    "citation": "David A. McGrew and John Viega, “The Security and Performance of the Galois/Counter Mode (GCM) of Operation,” Progress in Cryptology – INDOCRYPT 2004, 2004, pp. 343–355.",
+    "doi": "10.1007/978-3-540-30556-9_27",
+    "catalogId": "EP2004-0193",
+    "checkedUtc": "2026-12-23",
+    "note": "Forgery algebra: McGrew and Viega’s analysis of the security and performance of GCM, the mode whose tag combines GHASH under the authentication subkey H with a per-nonce mask; when a nonce repeats, this exhibit cancels that mask and solves for H."
+  },
+  {
     "label": "Forgery algebra",
     "citation": "John Mattsson and Magnus Westerlund, “Authentication Key Recovery on Galois/Counter Mode (GCM),” Progress in Cryptology – AFRICACRYPT 2016, 2016, pp. 127–143.",
     "doi": "10.1007/978-3-319-31517-1_7",
@@ -68,6 +92,14 @@
     "linkLabel": "Official source (no DOI)",
     "noDoiReason": "No verified DOI for the cited version; the link is the official Cryptology ePrint Archive page.",
     "note": "Nonce collision sources: Section 2.1 discusses random-IV collision approximations and distinguishes the author’s recommendations from normative limits."
+  },
+  {
+    "label": "Nonce collision sources",
+    "citation": "Mathy Vanhoef and Frank Piessens, “Key Reinstallation Attacks: Forcing Nonce Reuse in WPA2,” Proceedings of the 2017 ACM SIGSAC Conference on Computer and Communications Security, 2017, pp. 1313–1328.",
+    "doi": "10.1145/3133956.3134027",
+    "catalogId": "CL10394",
+    "checkedUtc": "2026-12-23",
+    "note": "Nonce collision sources: Shows how replayed Wi-Fi handshake messages trick a device into reinstalling a key already in use, which resets its transmit nonce and forces nonce reuse; against GCMP, packets can then be replayed, decrypted and forged, a protocol case of the counters that rewind in this exhibit."
   },
   {
     "label": "Mitigations",

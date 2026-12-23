@@ -8,11 +8,15 @@ const readme = readFileSync(resolve('README.md'), 'utf8');
 const worksheet = readFileSync(resolve('docs/attack-challenge.md'), 'utf8');
 const expectedDois = [
   '10.6028/nist.sp.800-38a',
+  '10.1145/1180405.1180435',
   '10.6028/nist.sp.800-38d',
   '10.17487/rfc8439',
   '10.1145/3460120.3484814',
   '10.1109/SFCS.1997.646128',
+  '10.5220/0002104100990109',
+  '10.1007/978-3-540-30556-9_27',
   '10.1007/978-3-319-31517-1_7',
+  '10.1145/3133956.3134027',
   '10.17487/rfc8452',
 ];
 

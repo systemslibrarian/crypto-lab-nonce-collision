@@ -1,6 +1,6 @@
 {
   "checkedUtc": "2026-12-11",
-  "scope": "One bibliographic record per DOI in src/reading.json, taken from the citations and the 11 December 2026 Crossref check already recorded in this repository. No new lookup was made when this file was written.",
+  "scope": "One bibliographic record per DOI in src/reading.json, taken from the citations and the 11 December 2026 Crossref check already recorded in this repository. No new lookup was made when this file was written. The records checked on 23 December 2026 were looked up in OpenAlex; each names that source in metadataSource.",
   "records": [
     {
       "doi": "10.6028/nist.sp.800-38a",
@@ -14,6 +14,23 @@
       "citation": "M J Dworkin, “Recommendation for Block Cipher Modes of Operation: Methods and Techniques,” NIST Special Publication 800-38A, 2001.",
       "metadataSource": "Crossref, as recorded in this repository on 11 December 2026",
       "checkedUtc": "2026-12-11"
+    },
+    {
+      "doi": "10.1145/1180405.1180435",
+      "title": "A Natural Language Approach to Automated Cryptanalysis of Two-time Pads",
+      "authors": [
+        "Joshua Mason",
+        "Kathryn Watkins",
+        "Jason M. Eisner",
+        "Adam Stubblefield"
+      ],
+      "year": 2006,
+      "venue": "Proceedings of the 13th ACM Conference on Computer and Communications Security",
+      "pages": "235-244",
+      "catalogId": "TP067",
+      "citation": "Joshua Mason, Kathryn Watkins, Jason M. Eisner and Adam Stubblefield, “A Natural Language Approach to Automated Cryptanalysis of Two-time Pads,” Proceedings of the 13th ACM Conference on Computer and Communications Security, 2006, pp. 235–244.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/1180405.1180435",
+      "checkedUtc": "2026-12-23"
     },
     {
       "doi": "10.6028/nist.sp.800-38d",
@@ -77,6 +94,35 @@
       "checkedUtc": "2026-12-11"
     },
     {
+      "doi": "10.5220/0002104100990109",
+      "title": "A Challenging but Feasible Blockwise-Adaptive Chosen-Plaintext Attack on SSL",
+      "authors": [
+        "Gregory V. Bard"
+      ],
+      "year": 2006,
+      "venue": "Proceedings of the International Conference on Security and Cryptography (SECRYPT 2006)",
+      "pages": "99-109",
+      "catalogId": "EP2006-0136",
+      "citation": "Gregory V. Bard, “A Challenging but Feasible Blockwise-Adaptive Chosen-Plaintext Attack on SSL,” Proceedings of the International Conference on Security and Cryptography (SECRYPT 2006), 2006, pp. 99–109.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.5220/0002104100990109",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1007/978-3-540-30556-9_27",
+      "title": "The Security and Performance of the Galois/Counter Mode (GCM) of Operation",
+      "authors": [
+        "David A. McGrew",
+        "John Viega"
+      ],
+      "year": 2004,
+      "venue": "Progress in Cryptology – INDOCRYPT 2004",
+      "pages": "343-355",
+      "catalogId": "EP2004-0193",
+      "citation": "David A. McGrew and John Viega, “The Security and Performance of the Galois/Counter Mode (GCM) of Operation,” Progress in Cryptology – INDOCRYPT 2004, 2004, pp. 343–355.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-540-30556-9_27",
+      "checkedUtc": "2026-12-23"
+    },
+    {
       "doi": "10.1007/978-3-319-31517-1_7",
       "title": "Authentication Key Recovery on Galois/Counter Mode (GCM)",
       "authors": [
@@ -90,6 +136,21 @@
       "citation": "John Mattsson and Magnus Westerlund, “Authentication Key Recovery on Galois/Counter Mode (GCM),” Progress in Cryptology – AFRICACRYPT 2016, 2016, pp. 127–143.",
       "metadataSource": "Crossref, as recorded in this repository on 11 December 2026",
       "checkedUtc": "2026-12-11"
+    },
+    {
+      "doi": "10.1145/3133956.3134027",
+      "title": "Key Reinstallation Attacks: Forcing Nonce Reuse in WPA2",
+      "authors": [
+        "Mathy Vanhoef",
+        "Frank Piessens"
+      ],
+      "year": 2017,
+      "venue": "Proceedings of the 2017 ACM SIGSAC Conference on Computer and Communications Security",
+      "pages": "1313-1328",
+      "catalogId": "CL10394",
+      "citation": "Mathy Vanhoef and Frank Piessens, “Key Reinstallation Attacks: Forcing Nonce Reuse in WPA2,” Proceedings of the 2017 ACM SIGSAC Conference on Computer and Communications Security, 2017, pp. 1313–1328.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/3133956.3134027",
+      "checkedUtc": "2026-12-23"
     },
     {
       "doi": "10.17487/rfc8452",
