@@ -1,6 +1,6 @@
 import './style.css';
 import { mountCtrChallenge } from './student-challenge.ts';
-import { readingSectionMarkup } from './reading.ts';
+import { trackExhibitStrip } from './strip.ts';
 import {
   importCtrKey,
   importCbcKey,
@@ -685,9 +685,7 @@ function applyWorkingCrib(): void {
 // ════════════════════════════════════════════════════════════════════════
 function init(): void {
   mountCtrChallenge();
-  const reading = document.getElementById('lecture-reading');
-  if (!reading) throw new Error('Missing Further reading section.');
-  reading.innerHTML = readingSectionMarkup();
+  trackExhibitStrip();
 
   const redirectLegacyChallengeHash = (): void => {
     if (location.hash !== '#attack-challenge' && location.hash !== '#student-adversary') return;

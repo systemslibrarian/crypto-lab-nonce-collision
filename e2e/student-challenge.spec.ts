@@ -27,7 +27,7 @@ test('worked and inverted programs reach the actual CTR success check; history a
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   await bootRealWorld(page);
-  await expect(page.locator('nav[aria-label="Page sections"] a[href="#challenge"]')).toHaveText('Challenge');
+  await expect(page.locator('nav[aria-label="Exhibits"]').getByRole('link', { name: 'Challenge', exact: true })).toHaveAttribute('href', '#challenge');
   await expect(page.locator('.result-slot')).toHaveCount(5);
   await loadWorked(page);
   await expect(page.locator('#student-reference-values')).toContainText('1 − 2⁻¹²⁹');
@@ -80,7 +80,7 @@ test('Challenge defaults to Python and exposes the standard identity, order, red
   expect(await page.locator('[data-challenge-part]').evaluateAll(nodes =>
     nodes.map(node => (node as HTMLElement).dataset.challengePart),
   )).toEqual(['title', 'goal', 'intro', 'reference', 'editor', 'execution', 'results', 'solution', 'share', 'kit']);
-  expect(await page.locator('nav[aria-label="Page sections"] a').last().getAttribute('href')).toBe('#challenge');
+  expect(await page.locator('nav[aria-label="Exhibits"] a').last().getAttribute('href')).toBe('#challenge');
 
   for (const legacy of ['#attack-challenge', '#student-adversary']) {
     await page.goto(legacy);

@@ -16,7 +16,7 @@ const evidence = {
   recordedAt: new Date().toISOString(),
   baselinePassed: 0,
   baselineBuildPassed: false,
-  validationCommand: 'npm run build (tsc --noEmit && vite build)',
+  validationCommand: 'npm run build (npm run reading:check && tsc --noEmit && vite build)',
   source: target,
   originalSha256,
   testsSha256: digest(readFileSync(join(root, 'src/crypto/ctr-challenge.test.ts'), 'utf8')),
@@ -118,8 +118,10 @@ try {
   cpSync(join(root, 'src'), join(temporary, 'src'), { recursive: true });
   cpSync(join(root, 'e2e'), join(temporary, 'e2e'), { recursive: true });
   cpSync(join(root, 'python'), join(temporary, 'python'), { recursive: true });
+  // `npm run build` starts with reading:check, which runs from scripts/ and reads index.html and README.md.
+  cpSync(join(root, 'scripts'), join(temporary, 'scripts'), { recursive: true });
   if (existsSync(join(root, 'public'))) cpSync(join(root, 'public'), join(temporary, 'public'), { recursive: true });
-  for (const file of ['package.json', 'tsconfig.json', 'vitest.config.ts', 'vite.config.ts', 'index.html']) cpSync(join(root, file), join(temporary, file));
+  for (const file of ['package.json', 'tsconfig.json', 'vitest.config.ts', 'vite.config.ts', 'index.html', 'README.md']) cpSync(join(root, file), join(temporary, file));
   symlinkSync(join(root, 'node_modules'), join(temporary, 'node_modules'), 'dir');
   requireBuild('Baseline');
   evidence.baselineBuildPassed = true;

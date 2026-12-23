@@ -146,14 +146,16 @@
 
       <p class="challenge-callout"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></p>
 
-      <nav aria-label="Page sections">
-        <a href="#intro">What is a nonce?</a>
-        <a href="#reveal">The XOR reveal</a>
-        <a href="#outcomes">Four outcomes</a>
-        <a href="#algebra">Why forgery works</a>
-        <a href="#sources">Where nonces repeat</a>
-        <a href="#mitigations">Fixes &amp; scope</a>
-        <a href="#challenge">Challenge</a>
+      <nav class="exhibit-strip" aria-label="Exhibits">
+        <ol role="list">
+          <li><a class="exhibit-strip-item" href="#intro"><span class="exhibit-strip-num" aria-hidden="true">01</span> What is a nonce?</a></li>
+          <li><a class="exhibit-strip-item" href="#reveal"><span class="exhibit-strip-num" aria-hidden="true">02</span> The XOR reveal</a></li>
+          <li><a class="exhibit-strip-item" href="#outcomes"><span class="exhibit-strip-num" aria-hidden="true">03</span> Four outcomes</a></li>
+          <li><a class="exhibit-strip-item" href="#algebra"><span class="exhibit-strip-num" aria-hidden="true">04</span> Why forgery works</a></li>
+          <li><a class="exhibit-strip-item" href="#sources"><span class="exhibit-strip-num" aria-hidden="true">05</span> Where nonces repeat</a></li>
+          <li><a class="exhibit-strip-item" href="#mitigations"><span class="exhibit-strip-num" aria-hidden="true">06</span> Fixes &amp; scope</a></li>
+          <li><a class="exhibit-strip-item" href="#challenge"><span class="exhibit-strip-num" aria-hidden="true">07</span> Challenge</a></li>
+        </ol>
       </nav>
 
       <main id="main" tabindex="-1">
@@ -464,17 +466,6 @@
               <li><strong>What it does not prove:</strong> that these ciphers are weak. They have mode-specific requirements: unique counter blocks/nonces for CTR and the AEADs here; unpredictable IVs for CBC. CBC/CTR also lack built-in authentication. These exhibits demonstrate only the stated failure models, not general security.</li>
             </ul>
           </div>
-
-          <div class="card">
-            <h3>Related demos</h3>
-            <ul class="related-list">
-              <li><a href="https://systemslibrarian.github.io/crypto-lab-nonce-guard/">Nonce Guard</a> — AES-GCM vs AES-GCM-SIV under nonce misuse (the mitigation).</li>
-              <li><a href="https://systemslibrarian.github.io/crypto-lab-chacha20-stream/">ChaCha20 Stream</a> — the keystream on its own.</li>
-              <li><a href="https://systemslibrarian.github.io/crypto-lab-aes-modes/">AES Modes</a> — CTR, CBC, and friends side by side.</li>
-              <li><a href="https://systemslibrarian.github.io/crypto-lab-padding-oracle/">Padding Oracle</a> — the CBC integrity failure this lab deliberately skips.</li>
-              <li><a href="https://systemslibrarian.github.io/crypto-lab-mac-race/">MAC Race</a> — how message authentication is supposed to work.</li>
-            </ul>
-          </div>
         </section>
       <section class="research-context" id="wgcm-research" aria-labelledby="wgcm-heading" style="padding:1.25rem;margin-top:1.5rem;line-height:1.7">
 <h2 id="wgcm-heading">Under consideration: wider-block GCM</h2>
@@ -484,8 +475,40 @@
       <section id="challenge" aria-label="Challenge"></section>
 </main>
 
-      <section class="lecture-reading" id="lecture-reading" aria-labelledby="lecture-reading-title"></section>
+      <!-- BEGIN GENERATED FURTHER READING -->
 
+<section id="further-reading" aria-labelledby="further-reading-title">
+    <h2 id="further-reading-title">Further reading</h2>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>The XOR reveal, Challenge.</strong> M J Dworkin, “Recommendation for Block Cipher Modes of Operation: Methods and Techniques,” NIST Special Publication 800-38A, 2001. <a href="https://doi.org/10.6028/nist.sp.800-38a" target="_blank" rel="noopener noreferrer">doi:10.6028/nist.sp.800-38a</a>. The XOR reveal: Appendix B explains why repeating a complete counter block repeats keystream and exposes corresponding plaintext bytes when the other plaintext is known. Challenge: Appendix B supplies the repeated-counter relation tested by the distinguisher.</li>
+      <li><strong>Four construction outcomes, Nonce collision sources.</strong> M J Dworkin, “Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC,” NIST Special Publication 800-38D, 2007. <a href="https://doi.org/10.6028/nist.sp.800-38d" target="_blank" rel="noopener noreferrer">doi:10.6028/nist.sp.800-38d</a>. Four construction outcomes: Sections 7–8 and Appendices A–B separate GCM authentication-subkey recovery from recovery of the AES key. Nonce collision sources: Section 8 gives the IV-construction requirements and aggregate invocation limits.</li>
+      <li><strong>Four construction outcomes.</strong> Hanno Böck, Aaron Zauner, Sean Devlin, Juraj Somorovsky and Philipp Jovanovic, “Nonce-Disrespecting Adversaries: Practical Forgery Attacks on GCM in TLS,” 10th USENIX Workshop on Offensive Technologies (WOOT 16), 2016. <a href="https://www.usenix.org/conference/woot16/workshop-program/presentation/bock" target="_blank" rel="noopener noreferrer">Official source (no DOI)</a>. Four construction outcomes: Section 3 derives the repeated-mask polynomial and discusses authentication-key candidates in general captures.</li>
+      <li><strong>Four construction outcomes, Forgery algebra.</strong> Y. Nir and A. Langley, “ChaCha20 and Poly1305 for IETF Protocols,” RFC 8439, 2018. <a href="https://doi.org/10.17487/rfc8439" target="_blank" rel="noopener noreferrer">doi:10.17487/rfc8439</a>. Four construction outcomes: Sections 2.5–2.8 define Poly1305 key derivation and the complete ChaCha20-Poly1305 authenticated input. Forgery algebra: Sections 2.5–2.6 distinguish the Poly1305 prime-field reduction from addition of the secret pad modulo two to the power of 128.</li>
+      <li><strong>Four construction outcomes.</strong> Jean Paul Degabriele, Jérôme Govinden, Felix Günther and Kenneth G. Paterson, “The Security of ChaCha20-Poly1305 in the Multi-User Setting,” Proceedings of the 2021 ACM SIGSAC Conference on Computer and Communications Security, 2021, pp. 1981–2003. <a href="https://doi.org/10.1145/3460120.3484814" target="_blank" rel="noopener noreferrer">doi:10.1145/3460120.3484814</a>. Four construction outcomes: Section 4 states the corrected nonce-respecting security bound and its dependence on verification attempts and message size.</li>
+      <li><strong>Four construction outcomes, Challenge.</strong> M. Bellare, A. Desai, E. Jokipii and P. Rogaway, “A Concrete Security Treatment of Symmetric Encryption,” Proceedings 38th Annual Symposium on Foundations of Computer Science, 1997, pp. 394–403. <a href="https://doi.org/10.1109/SFCS.1997.646128" target="_blank" rel="noopener noreferrer">doi:10.1109/SFCS.1997.646128</a>. Four construction outcomes: Section 4.3 shows how knowledge of the next CBC IV enables chosen-plaintext compensation. Challenge: The real-or-random definition provides a framework to compare with this lab’s separately defined uniform-byte world.</li>
+      <li><strong>Forgery algebra.</strong> John Mattsson and Magnus Westerlund, “Authentication Key Recovery on Galois/Counter Mode (GCM),” Progress in Cryptology – AFRICACRYPT 2016, 2016, pp. 127–143. <a href="https://doi.org/10.1007/978-3-319-31517-1_7" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-319-31517-1_7</a>. Forgery algebra: Sections 2–3 connect complete authenticated input and forgery feedback with recovery of the GCM authentication key.</li>
+      <li><strong>Nonce collision sources.</strong> John Preuß Mattsson, “Collision-Based Attacks on Block Cipher Modes — Exploiting Collisions and Their Absence,” Cryptology ePrint Archive, Paper 2024/1111, 2024. <a href="https://eprint.iacr.org/2024/1111" target="_blank" rel="noopener noreferrer">Official source (no DOI)</a>. Nonce collision sources: Section 2.1 discusses random-IV collision approximations and distinguishes the author’s recommendations from normative limits.</li>
+      <li><strong>Mitigations.</strong> S. Gueron, A. Langley and Y. Lindell, “AES-GCM-SIV: Nonce Misuse-Resistant Authenticated Encryption,” RFC 8452, 2019. <a href="https://doi.org/10.17487/rfc8452" target="_blank" rel="noopener noreferrer">doi:10.17487/rfc8452</a>. Mitigations: Sections 4 and 9 bind plaintext and associated data into a synthetic tag and explain the equality leakage and usage limits that remain under nonce reuse.</li>
+    </ul>
+  </section>
+
+<!-- END GENERATED FURTHER READING -->
+      <!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-nonce-guard/">Nonce Guard</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-chacha20-stream/">ChaCha20 Stream</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-aes-modes/">AES Modes</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-padding-oracle/">Padding Oracle</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-mac-race/">MAC Race</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-entropy-collapse/">Entropy Collapse</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
       <footer class="scripture-footer">
         <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
       </footer>

@@ -85,22 +85,36 @@ including malformed ones; `src/python-kit.test.ts` runs them inside `npm test`
 when `python3` with `cryptography` is installed, and otherwise reports them as
 skipped.
 
-## Primary Sources
+## Further Reading
 
-- **XOR reveal and Challenge.** M J Dworkin, “Recommendation for Block Cipher Modes of Operation: Methods and Techniques,” NIST Special Publication 800-38A, 2001. [doi:10.6028/nist.sp.800-38a](https://doi.org/10.6028/nist.sp.800-38a). M. Bellare, A. Desai, E. Jokipii and P. Rogaway, “A Concrete Security Treatment of Symmetric Encryption,” Proceedings 38th Annual Symposium on Foundations of Computer Science, 1997, pp. 394–403. [doi:10.1109/SFCS.1997.646128](https://doi.org/10.1109/SFCS.1997.646128).
-- **GCM outcomes and nonce-reuse algebra.** M J Dworkin, “Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC,” NIST Special Publication 800-38D, 2007. [doi:10.6028/nist.sp.800-38d](https://doi.org/10.6028/nist.sp.800-38d). Hanno Böck, Aaron Zauner, Sean Devlin, Juraj Somorovsky and Philipp Jovanovic, “Nonce-Disrespecting Adversaries: Practical Forgery Attacks on GCM in TLS,” 10th USENIX Workshop on Offensive Technologies (WOOT 16), 2016. [Official source (no DOI)](https://www.usenix.org/conference/woot16/workshop-program/presentation/bock). John Mattsson and Magnus Westerlund, “Authentication Key Recovery on Galois/Counter Mode (GCM),” Progress in Cryptology – AFRICACRYPT 2016, 2016, pp. 127–143. [doi:10.1007/978-3-319-31517-1_7](https://doi.org/10.1007/978-3-319-31517-1_7).
-- **ChaCha20-Poly1305 outcomes and algebra.** Y. Nir and A. Langley, “ChaCha20 and Poly1305 for IETF Protocols,” RFC 8439, 2018. [doi:10.17487/rfc8439](https://doi.org/10.17487/rfc8439). Jean Paul Degabriele, Jérôme Govinden, Felix Günther and Kenneth G. Paterson, “The Security of ChaCha20-Poly1305 in the Multi-User Setting,” Proceedings of the 2021 ACM SIGSAC Conference on Computer and Communications Security, 2021, pp. 1981–2003. [doi:10.1145/3460120.3484814](https://doi.org/10.1145/3460120.3484814).
-- **Collision estimates.** John Preuß Mattsson, “Collision-Based Attacks on Block Cipher Modes — Exploiting Collisions and Their Absence,” Cryptology ePrint Archive, Paper 2024/1111, 2024. [Official source (no DOI)](https://eprint.iacr.org/2024/1111).
-- **Misuse-resistant mitigation.** S. Gueron, A. Langley and Y. Lindell, “AES-GCM-SIV: Nonce Misuse-Resistant Authenticated Encryption,” RFC 8452, 2019. [doi:10.17487/rfc8452](https://doi.org/10.17487/rfc8452).
+<!-- BEGIN GENERATED FURTHER READING -->
+
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **The XOR reveal, Challenge.** M J Dworkin, “Recommendation for Block Cipher Modes of Operation: Methods and Techniques,” NIST Special Publication 800-38A, 2001. [doi:10.6028/nist.sp.800-38a](https://doi.org/10.6028/nist.sp.800-38a). The XOR reveal: Appendix B explains why repeating a complete counter block repeats keystream and exposes corresponding plaintext bytes when the other plaintext is known. Challenge: Appendix B supplies the repeated-counter relation tested by the distinguisher.
+- **Four construction outcomes, Nonce collision sources.** M J Dworkin, “Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC,” NIST Special Publication 800-38D, 2007. [doi:10.6028/nist.sp.800-38d](https://doi.org/10.6028/nist.sp.800-38d). Four construction outcomes: Sections 7–8 and Appendices A–B separate GCM authentication-subkey recovery from recovery of the AES key. Nonce collision sources: Section 8 gives the IV-construction requirements and aggregate invocation limits.
+- **Four construction outcomes.** Hanno Böck, Aaron Zauner, Sean Devlin, Juraj Somorovsky and Philipp Jovanovic, “Nonce-Disrespecting Adversaries: Practical Forgery Attacks on GCM in TLS,” 10th USENIX Workshop on Offensive Technologies (WOOT 16), 2016. [Official source (no DOI)](https://www.usenix.org/conference/woot16/workshop-program/presentation/bock). Four construction outcomes: Section 3 derives the repeated-mask polynomial and discusses authentication-key candidates in general captures.
+- **Four construction outcomes, Forgery algebra.** Y. Nir and A. Langley, “ChaCha20 and Poly1305 for IETF Protocols,” RFC 8439, 2018. [doi:10.17487/rfc8439](https://doi.org/10.17487/rfc8439). Four construction outcomes: Sections 2.5–2.8 define Poly1305 key derivation and the complete ChaCha20-Poly1305 authenticated input. Forgery algebra: Sections 2.5–2.6 distinguish the Poly1305 prime-field reduction from addition of the secret pad modulo two to the power of 128.
+- **Four construction outcomes.** Jean Paul Degabriele, Jérôme Govinden, Felix Günther and Kenneth G. Paterson, “The Security of ChaCha20-Poly1305 in the Multi-User Setting,” Proceedings of the 2021 ACM SIGSAC Conference on Computer and Communications Security, 2021, pp. 1981–2003. [doi:10.1145/3460120.3484814](https://doi.org/10.1145/3460120.3484814). Four construction outcomes: Section 4 states the corrected nonce-respecting security bound and its dependence on verification attempts and message size.
+- **Four construction outcomes, Challenge.** M. Bellare, A. Desai, E. Jokipii and P. Rogaway, “A Concrete Security Treatment of Symmetric Encryption,” Proceedings 38th Annual Symposium on Foundations of Computer Science, 1997, pp. 394–403. [doi:10.1109/SFCS.1997.646128](https://doi.org/10.1109/SFCS.1997.646128). Four construction outcomes: Section 4.3 shows how knowledge of the next CBC IV enables chosen-plaintext compensation. Challenge: The real-or-random definition provides a framework to compare with this lab’s separately defined uniform-byte world.
+- **Forgery algebra.** John Mattsson and Magnus Westerlund, “Authentication Key Recovery on Galois/Counter Mode (GCM),” Progress in Cryptology – AFRICACRYPT 2016, 2016, pp. 127–143. [doi:10.1007/978-3-319-31517-1_7](https://doi.org/10.1007/978-3-319-31517-1_7). Forgery algebra: Sections 2–3 connect complete authenticated input and forgery feedback with recovery of the GCM authentication key.
+- **Nonce collision sources.** John Preuß Mattsson, “Collision-Based Attacks on Block Cipher Modes — Exploiting Collisions and Their Absence,” Cryptology ePrint Archive, Paper 2024/1111, 2024. [Official source (no DOI)](https://eprint.iacr.org/2024/1111). Nonce collision sources: Section 2.1 discusses random-IV collision approximations and distinguishes the author’s recommendations from normative limits.
+- **Mitigations.** S. Gueron, A. Langley and Y. Lindell, “AES-GCM-SIV: Nonce Misuse-Resistant Authenticated Encryption,” RFC 8452, 2019. [doi:10.17487/rfc8452](https://doi.org/10.17487/rfc8452). Mitigations: Sections 4 and 9 bind plaintext and associated data into a synthetic tag and explain the equality leakage and usage limits that remain under nonce reuse.
+
+<!-- END GENERATED FURTHER READING -->
 
 ## Related Demos
 
-- [Nonce Guard](https://systemslibrarian.github.io/crypto-lab-nonce-guard/) — AES-GCM vs AES-GCM-SIV under nonce misuse (the mitigation this lab points to).
-- [Padding Oracle](https://systemslibrarian.github.io/crypto-lab-padding-oracle/) — the CBC integrity break this lab deliberately skips.
-- [ChaCha20 Stream](https://systemslibrarian.github.io/crypto-lab-chacha20-stream/) — the keystream on its own.
-- [AES Modes](https://systemslibrarian.github.io/crypto-lab-aes-modes/) — CTR, CBC, and friends side by side.
-- [MAC Race](https://systemslibrarian.github.io/crypto-lab-mac-race/) — how message authentication is supposed to work.
-- **Entropy Collapse** — how randomness and counters fail upstream of the nonce (in the [catalog](https://crypto-lab.systemslibrarian.dev/)).
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Nonce Guard](https://systemslibrarian.github.io/crypto-lab-nonce-guard/)
+- [ChaCha20 Stream](https://systemslibrarian.github.io/crypto-lab-chacha20-stream/)
+- [AES Modes](https://systemslibrarian.github.io/crypto-lab-aes-modes/)
+- [Padding Oracle](https://systemslibrarian.github.io/crypto-lab-padding-oracle/)
+- [MAC Race](https://systemslibrarian.github.io/crypto-lab-mac-race/)
+- [Entropy Collapse](https://systemslibrarian.github.io/crypto-lab-entropy-collapse/)
+
+<!-- END GENERATED RELATED DEMOS -->
 
 ## Build & Verify
 
@@ -121,7 +135,7 @@ Beyond the KATs, the suite proves the attacks are real: the forbidden attack rec
 
 The CBC predictable-IV test independently cross-checks the WebCrypto demonstration against Node's AES-CBC for the known `P₁ ⊕ IV₁ = P₂ ⊕ IV₂` relation, checks distinct IVs and plaintexts, and compares a third IV drawn after plaintext commitment. The browser regression test checks the rendered distinct-IV and random-control outcomes and public source links.
 
-The student CTR Challenge tests the actual checked-in Python and JavaScript attacks and their inverted answers, all 256 one-byte random-world differences, fresh per-game state, eight disjoint nonce ranges, sticky query failures, missing answers and cancellation. Named fail-closed browser checks cover Python runtime-load failure, student exceptions, wrong return types, external timeout and recovery, and oversized share code. Browser checks also cover complete, failed, stopped and retired states, deliberate reruns, duplicate submissions, legacy deep links, JSON export, and desktop/mobile accessibility against both maintained palettes. The editor, worker isolation, statistics, and Further reading renderer come from the exact commit-pinned **root** `crypto-lab-hidden-bit` package release `2026.12.10.1`; Pyodide is pinned at `314.0.8` and self-hosted under this lab’s Vite base path.
+The student CTR Challenge tests the actual checked-in Python and JavaScript attacks and their inverted answers, all 256 one-byte random-world differences, fresh per-game state, eight disjoint nonce ranges, sticky query failures, missing answers and cancellation. Named fail-closed browser checks cover Python runtime-load failure, student exceptions, wrong return types, external timeout and recovery, and oversized share code. Browser checks also cover complete, failed, stopped and retired states, deliberate reruns, duplicate submissions, legacy deep links, JSON export, and desktop/mobile accessibility against both maintained palettes. The editor, worker isolation, and statistics come from the exact commit-pinned **root** `crypto-lab-hidden-bit` package release `2026.12.10.1`; Pyodide is pinned at `314.0.8` and self-hosted under this lab’s Vite base path.
 
 A test-only null construction makes the real encryption branch return the same fresh, independent uniform byte distribution as the random branch. One unchanged probing program runs in both worlds and checks the exact public response representation, buffer size and offset, enumerable keys, and the type and message of every invalid-input and ninth-query error. The production construction remains AES-CTR. Two source mutations deliberately leak the world through a plain Array response or an error message; the gate requires the corresponding named assertion to reject each fault.
 

@@ -13,7 +13,7 @@ const dois = [
 
 test('Further reading is initially visible outside main with pinned DOI text and order', async ({ page }) => {
   await assertThisLab(page, '.');
-  const section = page.locator('#lecture-reading');
+  const section = page.locator('#further-reading');
   await expect(section).toBeVisible();
   await expect(section.getByRole('heading', { name: 'Further reading' })).toBeVisible();
   expect(await section.evaluate(node => node.closest('main'))).toBeNull();

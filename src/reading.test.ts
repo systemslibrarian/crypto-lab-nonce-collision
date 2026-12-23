@@ -1,8 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { readingEntries, renderReadingSection } from 'crypto-lab-hidden-bit/experiments';
-import { READING_DATA } from './reading.ts';
+import { EXHIBIT_NOTES, READING_LIST } from './reading.ts';
 
 const html = readFileSync(resolve('index.html'), 'utf8');
 const readme = readFileSync(resolve('README.md'), 'utf8');
@@ -17,18 +16,36 @@ const expectedDois = [
   '10.17487/rfc8452',
 ];
 
+/** The exhibits the notes name, with the element id of each on the page. */
+const exhibitIds: Readonly<Record<string, string>> = {
+  'The XOR reveal': 'reveal',
+  'Four construction outcomes': 'outcomes',
+  'Forgery algebra': 'algebra',
+  'Nonce collision sources': 'sources',
+  Mitigations: 'mitigations',
+  Challenge: 'challenge',
+};
+
+const between = (text: string, start: string, end: string): string => {
+  const from = text.indexOf(start);
+  const to = text.indexOf(end);
+  if (from < 0 || to < from) throw new Error(`Missing ${start} or ${end}`);
+  return text.slice(from, to);
+};
+const section = (text: string): string =>
+  between(text, '<!-- BEGIN GENERATED FURTHER READING -->', '<!-- END GENERATED FURTHER READING -->');
+
 describe('Further reading data', () => {
   it('pins the reviewed DOI set and renders every source in data order', () => {
-    const papers = readingEntries(READING_DATA).map(entry => entry.paper);
-    expect(papers.flatMap(paper => paper.doi ? [paper.doi] : [])).toEqual(expectedDois);
-    expect(papers.flatMap(paper => paper.url ? [paper.url] : [])).toEqual([
+    expect(READING_LIST.flatMap(record => record.doi ? [record.doi] : [])).toEqual(expectedDois);
+    expect(READING_LIST.flatMap(record => record.officialSource ? [record.officialSource] : [])).toEqual([
       'https://www.usenix.org/conference/woot16/workshop-program/presentation/bock',
       'https://eprint.iacr.org/2024/1111',
     ]);
-    const markup = renderReadingSection(READING_DATA);
+    const markup = section(html);
     let previous = -1;
-    for (const paper of papers) {
-      const marker = paper.doi ? `doi:${paper.doi}` : paper.url!;
+    for (const record of READING_LIST) {
+      const marker = record.doi ? `doi:${record.doi}` : record.officialSource!;
       const at = markup.indexOf(marker);
       expect(at).toBeGreaterThan(previous);
       previous = at;
@@ -36,14 +53,28 @@ describe('Further reading data', () => {
   });
 
   it('names real exhibit ids and keeps Challenge card notes free of decimal fractions', () => {
-    for (const id of Object.keys(READING_DATA.exhibits)) expect(html).toContain(`id="${id}"`);
-    for (const entry of READING_DATA.exhibits.challenge) expect(entry.why).not.toMatch(/\b\d+\.\d+\b/);
+    const named = new Set<string>();
+    for (const record of READING_LIST) {
+      for (const label of record.label.split(', ')) {
+        named.add(label);
+        expect(record.note).toContain(`${label}: `);
+        expect(html).toContain(`id="${exhibitIds[label]}"`);
+      }
+    }
+    expect([...named].sort()).toEqual(Object.keys(exhibitIds).sort());
+    expect(EXHIBIT_NOTES.challenge).toHaveLength(2);
+    for (const entry of EXHIBIT_NOTES.challenge) {
+      expect(entry.why).not.toMatch(/\b\d+\.\d+\b/);
+      // The Challenge card's sentence is the one that closes that source's Further reading note.
+      const record = READING_LIST.find(item => item.doi === entry.paper);
+      expect(record?.note.endsWith(`Challenge: ${entry.why}`)).toBe(true);
+    }
   });
 
   it('keeps the README and worksheet on the same pinned source list', () => {
-    for (const entry of readingEntries(READING_DATA)) {
-      const marker = entry.paper.doi ? `doi:${entry.paper.doi}` : entry.paper.url!;
-      expect(readme).toContain(marker);
+    for (const record of READING_LIST) {
+      const marker = record.doi ? `doi:${record.doi}` : record.officialSource!;
+      expect(section(readme)).toContain(marker);
       expect(worksheet).toContain(marker);
     }
     expect(worksheet.trimEnd().endsWith('[doi:10.17487/rfc8452](https://doi.org/10.17487/rfc8452).')).toBe(true);

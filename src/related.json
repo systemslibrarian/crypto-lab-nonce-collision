@@ -1,0 +1,8 @@
+[
+  { "id": "nonce-guard", "title": "Nonce Guard" },
+  { "id": "chacha20-stream", "title": "ChaCha20 Stream" },
+  { "id": "aes-modes", "title": "AES Modes" },
+  { "id": "padding-oracle", "title": "Padding Oracle" },
+  { "id": "mac-race", "title": "MAC Race" },
+  { "id": "entropy-collapse", "title": "Entropy Collapse" }
+]
