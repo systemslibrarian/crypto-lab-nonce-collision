@@ -7,7 +7,8 @@ the authority for the browser challenger, the Python kit, and the claim tests.
 
 The student distinguishes real AES-256-CTR ciphertext from independent uniform
 byte strings. Python defines `def adversary(oracle) -> int:` and must return the
-exact integer `0` or `1` (a `bool` is not accepted by the native kit). Return
+exact integer `0` or `1`; Python's `True` and `False` count as `1` and `0`, on the
+page (the shared Python runner converts them) and in the kit alike. Return
 `1` for the real AES-CTR world and `0` for the random-byte world. The checker
 wins exactly when that returned bit equals the hidden fair challenge bit.
 
@@ -26,6 +27,15 @@ The JavaScript compatibility mode exposes the same game through
 Python calls the synchronous bridge shown above. The browser uses the existing
 WebCrypto AES-CTR wrapper; the Python kit uses `cryptography`. Neither rewrites
 AES.
+
+The page and the kit decide every answer alike, also malformed ones: the same
+checks in the same order (type, then length, then every number of a list) and
+the same refusal texts, kept once in `python/fixtures/messages.json` and read by
+both test suites. A list of whole numbers from 0 to 255 is a message on both,
+because the page receives a Python list as a JavaScript array. The kit runs the
+program in a separate Python process with the same 4-second limit per game; the
+game object stays in the process of `run_game.py`, as the page keeps it outside
+the Python worker.
 
 ## Fresh state and the two constructions
 

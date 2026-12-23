@@ -1,28 +1,40 @@
 {
-  "recordedAt": "2026-12-07T16:16:29.247Z",
-  "baselinePassed": 49,
+  "recordedAt": "2026-12-23T02:25:46.291Z",
+  "baselinePassed": 53,
   "baselineBuildPassed": true,
-  "validationCommand": "npm run build (tsc && vite build)",
+  "validationCommand": "npm run build (tsc --noEmit && vite build)",
   "source": "src/crypto/ctr-challenge.ts",
-  "originalSha256": "939d77cf8eecf5181a3aedf019ee831c8d3370f9a04112732dafee98eb7fc3e6",
-  "testsSha256": "92b5d9d8b61f74c8390e47f580817f33ebbe9d293dd07fbbec5330bdce42ea32",
-  "runnerSha256": "3f1766acbfc7b05abaa2eef882dcf7851257276b763e00adff42c807eec0df25",
+  "originalSha256": "b2be8506bdaf8e63c03c33c40237093f9ec7844de065cd8e608331b191e679a1",
+  "testsSha256": "4205163412f6dca074d9a80c431b984490e465350207062cc63c61dc5cd48bcc",
+  "runnerSha256": "885a8376737bbd473219683f1c76a51d22c2930252135920840c465dac2805f8",
   "sharedRunner": {
-    "resolved": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#3e8d83cefb86f63d8526b5fd3c25f6b37a2acde6",
-    "integrity": "sha512-w1iHeoynHD4Bjuyv01Vcgbtt3vgHykq8zE3jpe9Nfpyo1TNEHzctvEN3wl8muwrKHmoIIAz7GwNfJJpsvMW9gA=="
+    "resolved": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#b70969fc88ded0ca8c983a9d1874f720072fbbd8",
+    "integrity": "sha512-5S1yDr3Xif6/Ps52uUXmHxkPPZN7HIDRRDOT/iXcAAL0mqEoVEHqjWgyUPlIXJ76ZjORxd5aqcA3pzFp/V/Ozg=="
+  },
+  "baselineBundle": {
+    "name": "index-KxZa51i2.js",
+    "sha256": "1d4b89d9ec507b7edb352eb9c28ed74cbc55f9428553c2acc9ac342f119431ab"
   },
   "mutations": [
     {
       "name": "inverted actual scorer",
       "owner": "worked attacks and actual success checks accepts the actual worked attack and rejects its inverted answer in world 0",
       "failureMessages": [
-        "AssertionError: expected false to be true // Object.is equality\n    at /tmp/nonce-challenge-mutations-awGXt1/src/crypto/ctr-challenge.test.ts:165:27\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected false to be true // Object.is equality\n    at /tmp/nonce-challenge-mutations-6CbGrZ/src/crypto/ctr-challenge.test.ts:181:27\n    at async file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
-      "mutatedSha256": "13a461ae3b05523c889f6b1e8165d5a89a16cc66e6622aa5e3380ee6bbf20e9d",
-      "restoredSha256": "939d77cf8eecf5181a3aedf019ee831c8d3370f9a04112732dafee98eb7fc3e6",
-      "restoredPassed": 49,
+      "mutatedSha256": "bc3a1ab5c4833707a6ff2a76378c9e9f26d8280d2e287ce32e8408292694274d",
+      "mutatedBundle": {
+        "name": "index-BI8VB-Ur.js",
+        "sha256": "03402e7fae30dfa9c5fb2e1cb8103606bf5b3f15128c3536070a235ac5cdcb97"
+      },
+      "restoredSha256": "b2be8506bdaf8e63c03c33c40237093f9ec7844de065cd8e608331b191e679a1",
+      "restoredBundle": {
+        "name": "index-KxZa51i2.js",
+        "sha256": "1d4b89d9ec507b7edb352eb9c28ed74cbc55f9428553c2acc9ac342f119431ab"
+      },
+      "restoredPassed": 53,
       "restoredBuildPassed": true,
       "killed": true
     },
@@ -30,13 +42,21 @@
       "name": "reversed real/random worlds",
       "owner": "AES-CTR challenge primitive and game semantics matches NIST SP 800-38A F.5.5 across all four AES-256 CTR blocks",
       "failureMessages": [
-        "AssertionError: expected 'a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a…' to be '601ec313775789a5b7a7f504bbf3d228f443e…' // Object.is equality\n    at /tmp/nonce-challenge-mutations-awGXt1/src/crypto/ctr-challenge.test.ts:43:72\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected 'a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a…' to be '601ec313775789a5b7a7f504bbf3d228f443e…' // Object.is equality\n    at /tmp/nonce-challenge-mutations-6CbGrZ/src/crypto/ctr-challenge.test.ts:44:72\n    at async file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
-      "mutatedSha256": "33b27eae353ba901a4afea2b092f557cb3f4d0a96c9c45101f67d684e1da8560",
-      "restoredSha256": "939d77cf8eecf5181a3aedf019ee831c8d3370f9a04112732dafee98eb7fc3e6",
-      "restoredPassed": 49,
+      "mutatedSha256": "855005661d587746903ca2835fd618973a83e441f4e49dc607fafa249f648116",
+      "mutatedBundle": {
+        "name": "index-BnyAeBEL.js",
+        "sha256": "e6eac6c4dc3b5fd77f2adfbf1b7c6176144c999fd1be5526df7104192746f5d7"
+      },
+      "restoredSha256": "b2be8506bdaf8e63c03c33c40237093f9ec7844de065cd8e608331b191e679a1",
+      "restoredBundle": {
+        "name": "index-KxZa51i2.js",
+        "sha256": "1d4b89d9ec507b7edb352eb9c28ed74cbc55f9428553c2acc9ac342f119431ab"
+      },
+      "restoredPassed": 53,
       "restoredBuildPassed": true,
       "killed": true
     },
@@ -44,13 +64,21 @@
       "name": "fixed key across games",
       "owner": "AES-CTR challenge primitive and game semantics matches NIST SP 800-38A F.5.5 across all four AES-256 CTR blocks",
       "failureMessages": [
-        "AssertionError: expected '87b6379070e1cb81b49de01332c888bd2d52a…' to be '601ec313775789a5b7a7f504bbf3d228f443e…' // Object.is equality\n    at /tmp/nonce-challenge-mutations-awGXt1/src/crypto/ctr-challenge.test.ts:43:72\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected '87b6379070e1cb81b49de01332c888bd2d52a…' to be '601ec313775789a5b7a7f504bbf3d228f443e…' // Object.is equality\n    at /tmp/nonce-challenge-mutations-6CbGrZ/src/crypto/ctr-challenge.test.ts:44:72\n    at async file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
-      "mutatedSha256": "ae4fcbdeabfd9d055606f60784a97d71896c09303ed5ad80a5f3a1b6374cc325",
-      "restoredSha256": "939d77cf8eecf5181a3aedf019ee831c8d3370f9a04112732dafee98eb7fc3e6",
-      "restoredPassed": 49,
+      "mutatedSha256": "e8099a636d6a45672a7db1002f54a633e31b6b4c370c55b18f55cb5577350625",
+      "mutatedBundle": {
+        "name": "index-DHt-pKc4.js",
+        "sha256": "1f681ee5559b03fee84dde06420de7afd79798cc8333159080583d7964a1dd02"
+      },
+      "restoredSha256": "b2be8506bdaf8e63c03c33c40237093f9ec7844de065cd8e608331b191e679a1",
+      "restoredBundle": {
+        "name": "index-KxZa51i2.js",
+        "sha256": "1d4b89d9ec507b7edb352eb9c28ed74cbc55f9428553c2acc9ac342f119431ab"
+      },
+      "restoredPassed": 53,
       "restoredBuildPassed": true,
       "killed": true
     },
@@ -58,13 +86,21 @@
       "name": "fixed challenge bit",
       "owner": "AES-CTR challenge primitive and game semantics holds one key within world 0 and performs both AES and random sampling on every query",
       "failureMessages": [
-        "AssertionError: expected Uint8Array[ 9, 220, 121 ] to not deeply equal Uint8Array[ 9, 220, 121 ]\n    at /tmp/nonce-challenge-mutations-awGXt1/src/crypto/ctr-challenge.test.ts:70:28\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected Uint8Array[ 9, 220, 121 ] to not deeply equal Uint8Array[ 9, 220, 121 ]\n    at /tmp/nonce-challenge-mutations-6CbGrZ/src/crypto/ctr-challenge.test.ts:71:28\n    at async file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
-      "mutatedSha256": "f67c7ee8aa6bf6e5bd3721fdc1bcad7c4857ab6fdf5ef70493c93eea23bae25a",
-      "restoredSha256": "939d77cf8eecf5181a3aedf019ee831c8d3370f9a04112732dafee98eb7fc3e6",
-      "restoredPassed": 49,
+      "mutatedSha256": "b522780ddef27a6c996007eb7f0c4e36819665a08cbe457044367f2d2b12de2b",
+      "mutatedBundle": {
+        "name": "index-D-Miomc9.js",
+        "sha256": "914b51d95fedfc903c36113af8f24a9d132afb75d9aa2027af4fdaf98e2abcb8"
+      },
+      "restoredSha256": "b2be8506bdaf8e63c03c33c40237093f9ec7844de065cd8e608331b191e679a1",
+      "restoredBundle": {
+        "name": "index-KxZa51i2.js",
+        "sha256": "1d4b89d9ec507b7edb352eb9c28ed74cbc55f9428553c2acc9ac342f119431ab"
+      },
+      "restoredPassed": 53,
       "restoredBuildPassed": true,
       "killed": true
     },
@@ -72,13 +108,21 @@
       "name": "reused counter in repaired construction",
       "owner": "AES-CTR challenge primitive and game semantics uses eight disjoint high-nonce counter ranges in the repaired control",
       "failureMessages": [
-        "AssertionError: expected Uint8Array[ 240, 241, 242, 243, …(-227) ] to deeply equal Uint8Array[ 240, 241, 242, 243, …(-227) ]\n    at /tmp/nonce-challenge-mutations-awGXt1/src/crypto/ctr-challenge.test.ts:111:53\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected Uint8Array[ 240, 241, 242, 243, …(-227) ] to deeply equal Uint8Array[ 240, 241, 242, 243, …(-227) ]\n    at /tmp/nonce-challenge-mutations-6CbGrZ/src/crypto/ctr-challenge.test.ts:112:53\n    at async file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
-      "mutatedSha256": "7904fff6a192607f1e4edd8f8cd75a955add5fe7298be7d640b9c100db29fee7",
-      "restoredSha256": "939d77cf8eecf5181a3aedf019ee831c8d3370f9a04112732dafee98eb7fc3e6",
-      "restoredPassed": 49,
+      "mutatedSha256": "26357ddf6f39c0531f2c0e3318c3df388908b0c886f5d64dbf57e760c20c8c69",
+      "mutatedBundle": {
+        "name": "index-C-uqDKII.js",
+        "sha256": "e160b493a2c079932f64d7397a7b905cd44604bb9041252afd4d88d6a19599ad"
+      },
+      "restoredSha256": "b2be8506bdaf8e63c03c33c40237093f9ec7844de065cd8e608331b191e679a1",
+      "restoredBundle": {
+        "name": "index-KxZa51i2.js",
+        "sha256": "1d4b89d9ec507b7edb352eb9c28ed74cbc55f9428553c2acc9ac342f119431ab"
+      },
+      "restoredPassed": 53,
       "restoredBuildPassed": true,
       "killed": true
     },
@@ -86,13 +130,21 @@
       "name": "overlapping low counter repair",
       "owner": "AES-CTR challenge primitive and game semantics uses eight disjoint high-nonce counter ranges in the repaired control",
       "failureMessages": [
-        "AssertionError: expected Uint8Array[ 0, 0, 0, 0, 0, 0, 0, …(17) ] to deeply equal Uint8Array[ 240, 241, 242, 243, …(-227) ]\n    at /tmp/nonce-challenge-mutations-awGXt1/src/crypto/ctr-challenge.test.ts:111:53\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected Uint8Array[ 0, 0, 0, 0, 0, 0, 0, …(17) ] to deeply equal Uint8Array[ 240, 241, 242, 243, …(-227) ]\n    at /tmp/nonce-challenge-mutations-6CbGrZ/src/crypto/ctr-challenge.test.ts:112:53\n    at async file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
-      "mutatedSha256": "ed55216a5c97e60bea4dabc0b99a697a0e6576f6cadc9c7efd91445f6321fafd",
-      "restoredSha256": "939d77cf8eecf5181a3aedf019ee831c8d3370f9a04112732dafee98eb7fc3e6",
-      "restoredPassed": 49,
+      "mutatedSha256": "0bd0a9b2261371bf51c7f959bcd0f7f7f395f4f393923aab7bbee34a90494b27",
+      "mutatedBundle": {
+        "name": "index-CexCcVHh.js",
+        "sha256": "854d4230f8777669a0ab3cc8e9f1e208027e37f1461224e49720be01ff98c20f"
+      },
+      "restoredSha256": "b2be8506bdaf8e63c03c33c40237093f9ec7844de065cd8e608331b191e679a1",
+      "restoredBundle": {
+        "name": "index-KxZa51i2.js",
+        "sha256": "1d4b89d9ec507b7edb352eb9c28ed74cbc55f9428553c2acc9ac342f119431ab"
+      },
+      "restoredPassed": 53,
       "restoredBuildPassed": true,
       "killed": true
     },
@@ -100,13 +152,21 @@
       "name": "permitted ninth query",
       "owner": "query failures, abstention and closed games enforces exactly eight queries with a sticky ninth-query failure in world 0",
       "failureMessages": [
-        "AssertionError: expected null to be an instance of RangeError\n    at Proxy.<anonymous> (file:///workspace/scratch/0db3f9a33e81/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1861:15)\n    at Proxy.<anonymous> (file:///workspace/scratch/0db3f9a33e81/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///workspace/scratch/0db3f9a33e81/crypto-lab-nonce-collision/node_modules/chai/index.js:1737:25)\n    at /tmp/nonce-challenge-mutations-awGXt1/src/crypto/ctr-challenge.test.ts:209:21\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected null to be an instance of RangeError\n    at Proxy.<anonymous> (file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1861:15)\n    at Proxy.<anonymous> (file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///home/user/crypto-lab-nonce-collision/node_modules/chai/index.js:1737:25)\n    at /tmp/nonce-challenge-mutations-6CbGrZ/src/crypto/ctr-challenge.test.ts:225:21\n    at async file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
-      "mutatedSha256": "d174d9df7b80d1f7f0d55f4bfd22975cf8cd5bb87607d9925bd484b129659560",
-      "restoredSha256": "939d77cf8eecf5181a3aedf019ee831c8d3370f9a04112732dafee98eb7fc3e6",
-      "restoredPassed": 49,
+      "mutatedSha256": "4c23160d59748c25d8689794c7db010da96aac2b1d9d30650a794eea86ec6d9c",
+      "mutatedBundle": {
+        "name": "index-4ytejcGP.js",
+        "sha256": "970419af1da32d3959f481b61e0027bc946709f21bc149802fbcea03cb152a32"
+      },
+      "restoredSha256": "b2be8506bdaf8e63c03c33c40237093f9ec7844de065cd8e608331b191e679a1",
+      "restoredBundle": {
+        "name": "index-KxZa51i2.js",
+        "sha256": "1d4b89d9ec507b7edb352eb9c28ed74cbc55f9428553c2acc9ac342f119431ab"
+      },
+      "restoredPassed": 53,
       "restoredBuildPassed": true,
       "killed": true
     },
@@ -114,13 +174,21 @@
       "name": "forgotten sticky failure",
       "owner": "query failures, abstention and closed games keeps a primitive failure fatal in world 0",
       "failureMessages": [
-        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///workspace/scratch/0db3f9a33e81/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///workspace/scratch/0db3f9a33e81/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///workspace/scratch/0db3f9a33e81/crypto-lab-nonce-collision/node_modules/chai/index.js:1737:25)\n    at /tmp/nonce-challenge-mutations-awGXt1/src/crypto/ctr-challenge.test.ts:252:36\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///home/user/crypto-lab-nonce-collision/node_modules/chai/index.js:1737:25)\n    at /tmp/nonce-challenge-mutations-6CbGrZ/src/crypto/ctr-challenge.test.ts:268:36\n    at async file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
-      "mutatedSha256": "05b1ec39e1a06fbf79a7a7538dec82966431f8c864d0f115da5300afa044ceb0",
-      "restoredSha256": "939d77cf8eecf5181a3aedf019ee831c8d3370f9a04112732dafee98eb7fc3e6",
-      "restoredPassed": 49,
+      "mutatedSha256": "43492e9153f53fd9b95cb008893e30c7bac1f4a17b743e0f4177dab05270bc87",
+      "mutatedBundle": {
+        "name": "index-DY7E6Erl.js",
+        "sha256": "5f0480e4cd2862362d485f964089bb565d34664fe62ce3acab57c9aaa0b0e8af"
+      },
+      "restoredSha256": "b2be8506bdaf8e63c03c33c40237093f9ec7844de065cd8e608331b191e679a1",
+      "restoredBundle": {
+        "name": "index-KxZa51i2.js",
+        "sha256": "1d4b89d9ec507b7edb352eb9c28ed74cbc55f9428553c2acc9ac342f119431ab"
+      },
+      "restoredPassed": 53,
       "restoredBuildPassed": true,
       "killed": true
     },
@@ -128,13 +196,21 @@
       "name": "constant random-world replies",
       "owner": "AES-CTR challenge primitive and game semantics holds one key within world 0 and performs both AES and random sampling on every query",
       "failureMessages": [
-        "AssertionError: expected Uint8Array[ 0, 0, 0 ] to not deeply equal Uint8Array[ 0, 0, 0 ]\n    at /tmp/nonce-challenge-mutations-awGXt1/src/crypto/ctr-challenge.test.ts:70:28\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected Uint8Array[ 0, 0, 0 ] to not deeply equal Uint8Array[ 0, 0, 0 ]\n    at /tmp/nonce-challenge-mutations-6CbGrZ/src/crypto/ctr-challenge.test.ts:71:28\n    at async file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
-      "mutatedSha256": "173fc5c231ad801f83c2a0f50d4896ff1dc3cdc343e4754f0dc2d64a1c6a7957",
-      "restoredSha256": "939d77cf8eecf5181a3aedf019ee831c8d3370f9a04112732dafee98eb7fc3e6",
-      "restoredPassed": 49,
+      "mutatedSha256": "4f9350ca5954dc71f0cbd73611f8ea712132f457ddcf0bdaf206173419f0c9ba",
+      "mutatedBundle": {
+        "name": "index-CSHn0ag-.js",
+        "sha256": "786690f75db9df188a0044c07e595bb66cebd4e0b3698d0fdb172f7bb0ac59d5"
+      },
+      "restoredSha256": "b2be8506bdaf8e63c03c33c40237093f9ec7844de065cd8e608331b191e679a1",
+      "restoredBundle": {
+        "name": "index-KxZa51i2.js",
+        "sha256": "1d4b89d9ec507b7edb352eb9c28ed74cbc55f9428553c2acc9ac342f119431ab"
+      },
+      "restoredPassed": 53,
       "restoredBuildPassed": true,
       "killed": true
     },
@@ -142,14 +218,22 @@
       "name": "scored with pending query",
       "owner": "query failures, abstention and closed games rejects a result with an outstanding query, even if the student ignores the request",
       "failureMessages": [
-        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///workspace/scratch/0db3f9a33e81/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///workspace/scratch/0db3f9a33e81/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///workspace/scratch/0db3f9a33e81/crypto-lab-nonce-collision/node_modules/chai/index.js:1737:25)\n    at /tmp/nonce-challenge-mutations-awGXt1/src/crypto/ctr-challenge.test.ts:229:34\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20",
-        "Error: Promise returned by `expect(actual).rejects.toThrow(expected)` was not awaited. This assertion is asynchronous and must be awaited; otherwise, it is not guaranteed to complete before the test finishes:\n\nawait expect(actual).rejects.toThrow(expected)\n\n    at _Assertion.__VITEST_REJECTS__ (file:///workspace/scratch/0db3f9a33e81/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///workspace/scratch/0db3f9a33e81/crypto-lab-nonce-collision/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///workspace/scratch/0db3f9a33e81/crypto-lab-nonce-collision/node_modules/chai/index.js:1696:22)\n    at /tmp/nonce-challenge-mutations-awGXt1/src/crypto/ctr-challenge.test.ts:228:38\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///home/user/crypto-lab-nonce-collision/node_modules/chai/index.js:1737:25)\n    at /tmp/nonce-challenge-mutations-6CbGrZ/src/crypto/ctr-challenge.test.ts:245:34\n    at async file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20",
+        "Error: Promise returned by `expect(actual).rejects.toThrow(expected)` was not awaited. This assertion is asynchronous and must be awaited; otherwise, it is not guaranteed to complete before the test finishes:\n\nawait expect(actual).rejects.toThrow(expected)\n\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/user/crypto-lab-nonce-collision/node_modules/chai/index.js:1607:27)\n    at Object.proxyGetter [as get] (file:///home/user/crypto-lab-nonce-collision/node_modules/chai/index.js:1696:22)\n    at /tmp/nonce-challenge-mutations-6CbGrZ/src/crypto/ctr-challenge.test.ts:244:38\n    at async file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
-      "mutatedSha256": "31897f19099c5c92436cb4a5673c9e8111a5e756a51bac02656904ab745c2fe6",
-      "restoredSha256": "939d77cf8eecf5181a3aedf019ee831c8d3370f9a04112732dafee98eb7fc3e6",
-      "restoredPassed": 49,
+      "mutatedSha256": "0af96cb4eb9201344dd39994856fed42adf41b65bb24ca0509ab33702f23360e",
+      "mutatedBundle": {
+        "name": "index-BubCvXEB.js",
+        "sha256": "c64183bc0714c2eb2a691003ec7fcac2e35e41c09018a22a41296439075b59b9"
+      },
+      "restoredSha256": "b2be8506bdaf8e63c03c33c40237093f9ec7844de065cd8e608331b191e679a1",
+      "restoredBundle": {
+        "name": "index-KxZa51i2.js",
+        "sha256": "1d4b89d9ec507b7edb352eb9c28ed74cbc55f9428553c2acc9ac342f119431ab"
+      },
+      "restoredPassed": 53,
       "restoredBuildPassed": true,
       "killed": true
     },
@@ -157,13 +241,21 @@
       "name": "random-world response becomes a plain Array",
       "owner": "test-only null construction observation contract null construction exposes identical non-byte response observations in both worlds",
       "failureMessages": [
-        "AssertionError: restart-counter, b=0: exact public object contract: expected [ { kind: 'response', …(9) }, …(7) ] to deeply equal [ { kind: 'response', …(9) }, …(7) ]\n    at /tmp/nonce-challenge-mutations-awGXt1/src/crypto/ctr-challenge.test.ts:345:77\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: restart-counter, b=0: exact public object contract: expected [ { kind: 'response', …(9) }, …(7) ] to deeply equal [ { kind: 'response', …(9) }, …(7) ]\n    at /tmp/nonce-challenge-mutations-6CbGrZ/src/crypto/ctr-challenge.test.ts:361:77\n    at async file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
-      "mutatedSha256": "39091379afbcebd8eae2a50bfcec2a9abd7cdd31dd8475bf0c58cf3431373594",
-      "restoredSha256": "939d77cf8eecf5181a3aedf019ee831c8d3370f9a04112732dafee98eb7fc3e6",
-      "restoredPassed": 49,
+      "mutatedSha256": "6925a05502eb44e1a738390a89406ea2f16c67301aebaa5cee0031ce35b09d56",
+      "mutatedBundle": {
+        "name": "index-9PXHdZSD.js",
+        "sha256": "b9a9f7c658530a053243fa982097dd285e71b2317010760894459f4925e81abe"
+      },
+      "restoredSha256": "b2be8506bdaf8e63c03c33c40237093f9ec7844de065cd8e608331b191e679a1",
+      "restoredBundle": {
+        "name": "index-KxZa51i2.js",
+        "sha256": "1d4b89d9ec507b7edb352eb9c28ed74cbc55f9428553c2acc9ac342f119431ab"
+      },
+      "restoredPassed": 53,
       "restoredBuildPassed": true,
       "killed": true
     },
@@ -171,13 +263,219 @@
       "name": "world-dependent oracle error message",
       "owner": "test-only null construction observation contract null construction exposes identical exact errors for every invalid input and ninth query",
       "failureMessages": [
-        "AssertionError: restart-counter, invalid input 0, b=0: expected [ { kind: 'error', …(4) }, …(1) ] to deeply equal [ { kind: 'error', …(4) }, …(1) ]\n    at /tmp/nonce-challenge-mutations-awGXt1/src/crypto/ctr-challenge.test.ts:380:73\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: restart-counter, invalid input 0, b=0: expected [ { kind: 'error', …(4) }, …(1) ] to deeply equal [ { kind: 'error', …(4) }, …(1) ]\n    at /tmp/nonce-challenge-mutations-6CbGrZ/src/crypto/ctr-challenge.test.ts:396:73\n    at async file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
-      "mutatedSha256": "c739456a10456753b3a53bda560c16e3230a57019c19f96eb25ac6836423667f",
-      "restoredSha256": "939d77cf8eecf5181a3aedf019ee831c8d3370f9a04112732dafee98eb7fc3e6",
-      "restoredPassed": 49,
+      "mutatedSha256": "10a2ff3b0b3ba8802f51b600cdc9b17c3b60bb9efdc48930d460bb4c40b6ac37",
+      "mutatedBundle": {
+        "name": "index-ChrPOjT2.js",
+        "sha256": "6332b57a3bf7a5595417c457c536c1062df3da80d832324d2560ae28d9de8318"
+      },
+      "restoredSha256": "b2be8506bdaf8e63c03c33c40237093f9ec7844de065cd8e608331b191e679a1",
+      "restoredBundle": {
+        "name": "index-KxZa51i2.js",
+        "sha256": "1d4b89d9ec507b7edb352eb9c28ed74cbc55f9428553c2acc9ac342f119431ab"
+      },
+      "restoredPassed": 53,
+      "restoredBuildPassed": true,
+      "killed": true
+    },
+    {
+      "name": "fixed counter across games",
+      "owner": "AES-CTR challenge primitive and game semantics samples a new key, counter and bit for each game and clears no state by reusing an old game",
+      "failureMessages": [
+        "AssertionError: expected Uint8Array[ 99 ] to deeply equal Uint8Array[ 105 ]\n    at /tmp/nonce-challenge-mutations-6CbGrZ/src/crypto/ctr-challenge.test.ts:93:47\n    at async file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": "4d42acf13991b7cdafd16eba431a130ae25fd3bc896d943778225a118cc35645",
+      "mutatedBundle": {
+        "name": "index-DD4xX3mE.js",
+        "sha256": "ec6ebc4f6c32d2b5dc9184ff3680c6a32ddd2791ba533320ba9050df2f88959e"
+      },
+      "restoredSha256": "b2be8506bdaf8e63c03c33c40237093f9ec7844de065cd8e608331b191e679a1",
+      "restoredBundle": {
+        "name": "index-KxZa51i2.js",
+        "sha256": "1d4b89d9ec507b7edb352eb9c28ed74cbc55f9428553c2acc9ac342f119431ab"
+      },
+      "restoredPassed": 53,
+      "restoredBuildPassed": true,
+      "killed": true
+    },
+    {
+      "name": "oversized message accepted",
+      "owner": "test-only null construction observation contract null construction exposes identical exact errors for every invalid input and ninth query",
+      "failureMessages": [
+        "AssertionError: restart-counter, invalid input 8, b=0: expected [ { kind: 'response', …(9) }, …(1) ] to deeply equal [ { kind: 'error', …(4) }, …(1) ]\n    at /tmp/nonce-challenge-mutations-6CbGrZ/src/crypto/ctr-challenge.test.ts:396:73\n    at async file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": "dd797c812e89c43b0a3445d6a1a347ed5f38580fe57c265ca7dd7b6485c5e13d",
+      "mutatedBundle": {
+        "name": "index-5BtIgJed.js",
+        "sha256": "502c7ec2c2df30d101d343e83570bfc09ffae0611c8ad13e52b0fd6b94f8b6a5"
+      },
+      "restoredSha256": "b2be8506bdaf8e63c03c33c40237093f9ec7844de065cd8e608331b191e679a1",
+      "restoredBundle": {
+        "name": "index-KxZa51i2.js",
+        "sha256": "1d4b89d9ec507b7edb352eb9c28ed74cbc55f9428553c2acc9ac342f119431ab"
+      },
+      "restoredPassed": 53,
+      "restoredBuildPassed": true,
+      "killed": true
+    },
+    {
+      "name": "empty message accepted",
+      "owner": "test-only null construction observation contract null construction exposes identical exact errors for every invalid input and ninth query",
+      "failureMessages": [
+        "AssertionError: restart-counter, invalid input 6, b=0: expected [ { kind: 'response', …(9) }, …(1) ] to deeply equal [ { kind: 'error', …(4) }, …(1) ]\n    at /tmp/nonce-challenge-mutations-6CbGrZ/src/crypto/ctr-challenge.test.ts:396:73\n    at async file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": "11c7c01a1f629053df81efaee79bb5170cddf847fe97f3b2ce24dd4ad2da56c7",
+      "mutatedBundle": {
+        "name": "index-C-okgNM5.js",
+        "sha256": "ebebc5fac57bb35f5c47978bd998cf32afd7c861a7cb9ac528a5dc1dd4d49dde"
+      },
+      "restoredSha256": "b2be8506bdaf8e63c03c33c40237093f9ec7844de065cd8e608331b191e679a1",
+      "restoredBundle": {
+        "name": "index-KxZa51i2.js",
+        "sha256": "1d4b89d9ec507b7edb352eb9c28ed74cbc55f9428553c2acc9ac342f119431ab"
+      },
+      "restoredPassed": 53,
+      "restoredBuildPassed": true,
+      "killed": true
+    },
+    {
+      "name": "byte above 255 accepted",
+      "owner": "test-only null construction observation contract null construction exposes identical exact errors for every invalid input and ninth query",
+      "failureMessages": [
+        "AssertionError: restart-counter, invalid input 11, b=0: expected [ { kind: 'response', …(9) }, …(1) ] to deeply equal [ { kind: 'error', …(4) }, …(1) ]\n    at /tmp/nonce-challenge-mutations-6CbGrZ/src/crypto/ctr-challenge.test.ts:396:73\n    at async file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": "0b496d6e12890ee1b94bc1c4c2995de88350296c4b96597c9a127aa964881c60",
+      "mutatedBundle": {
+        "name": "index-CFYyC2mF.js",
+        "sha256": "7f5814e16a14bff29509d5c2536df33dc0f2018691e482ba29b6cc553bd7612a"
+      },
+      "restoredSha256": "b2be8506bdaf8e63c03c33c40237093f9ec7844de065cd8e608331b191e679a1",
+      "restoredBundle": {
+        "name": "index-KxZa51i2.js",
+        "sha256": "1d4b89d9ec507b7edb352eb9c28ed74cbc55f9428553c2acc9ac342f119431ab"
+      },
+      "restoredPassed": 53,
+      "restoredBuildPassed": true,
+      "killed": true
+    },
+    {
+      "name": "fractional byte accepted",
+      "owner": "test-only null construction observation contract null construction exposes identical exact errors for every invalid input and ninth query",
+      "failureMessages": [
+        "AssertionError: restart-counter, invalid input 12, b=0: expected [ { kind: 'response', …(9) }, …(1) ] to deeply equal [ { kind: 'error', …(4) }, …(1) ]\n    at /tmp/nonce-challenge-mutations-6CbGrZ/src/crypto/ctr-challenge.test.ts:396:73\n    at async file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": "8dddf9d2614ee9c151aa8c9ffd683b3057803a3e8891a5b4cd9c3281bf1e9f38",
+      "mutatedBundle": {
+        "name": "index-B_GZ6c_4.js",
+        "sha256": "e3a03d4df8d909aaadf9e591d6ce36bf7259f920362ecd117de9d4d86ad278a6"
+      },
+      "restoredSha256": "b2be8506bdaf8e63c03c33c40237093f9ec7844de065cd8e608331b191e679a1",
+      "restoredBundle": {
+        "name": "index-KxZa51i2.js",
+        "sha256": "1d4b89d9ec507b7edb352eb9c28ed74cbc55f9428553c2acc9ac342f119431ab"
+      },
+      "restoredPassed": 53,
+      "restoredBuildPassed": true,
+      "killed": true
+    },
+    {
+      "name": "invalid answer turned into a guess",
+      "owner": "query failures, abstention and closed games rejects missing or invalid result 2 and never converts it into a loss",
+      "failureMessages": [
+        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///home/user/crypto-lab-nonce-collision/node_modules/chai/index.js:1737:25)\n    at /tmp/nonce-challenge-mutations-6CbGrZ/src/crypto/ctr-challenge.test.ts:234:43\n    at async file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": "a6b090711cc3a0eb3916d7b0155066ef451fe85226cc34ce3354202be52438ca",
+      "mutatedBundle": {
+        "name": "index-DC14Rsol.js",
+        "sha256": "17e723cec9d8ac111fc7b4a9d8717f3adc268a96317e237e5c377fd60ab5792a"
+      },
+      "restoredSha256": "b2be8506bdaf8e63c03c33c40237093f9ec7844de065cd8e608331b191e679a1",
+      "restoredBundle": {
+        "name": "index-KxZa51i2.js",
+        "sha256": "1d4b89d9ec507b7edb352eb9c28ed74cbc55f9428553c2acc9ac342f119431ab"
+      },
+      "restoredPassed": 53,
+      "restoredBuildPassed": true,
+      "killed": true
+    },
+    {
+      "name": "closed game finished again",
+      "owner": "AES-CTR challenge primitive and game semantics copies submitted and returned bytes and reveals only the committed guess and transcript",
+      "failureMessages": [
+        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///home/user/crypto-lab-nonce-collision/node_modules/chai/index.js:1737:25)\n    at /tmp/nonce-challenge-mutations-6CbGrZ/src/crypto/ctr-challenge.test.ts:169:34\n    at async file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": "d797df07bd6bd5f929a96e17648a533217893f5a2dd20bdcbb00f54a0ec6963b",
+      "mutatedBundle": {
+        "name": "index-B0rxcOy8.js",
+        "sha256": "00425a7091c6d6d122865301b93e4ff74e66d1cd49d644a66fb654d595a933be"
+      },
+      "restoredSha256": "b2be8506bdaf8e63c03c33c40237093f9ec7844de065cd8e608331b191e679a1",
+      "restoredBundle": {
+        "name": "index-KxZa51i2.js",
+        "sha256": "1d4b89d9ec507b7edb352eb9c28ed74cbc55f9428553c2acc9ac342f119431ab"
+      },
+      "restoredPassed": 53,
+      "restoredBuildPassed": true,
+      "killed": true
+    },
+    {
+      "name": "random-world transcript shows the AES output",
+      "owner": "AES-CTR challenge primitive and game semantics records the random-world reply, not the AES output, in the post-game transcript",
+      "failureMessages": [
+        "AssertionError: expected [ { method: 'encrypt', …(2) } ] to deeply equal [ { method: 'encrypt', …(2) } ]\n    at /tmp/nonce-challenge-mutations-6CbGrZ/src/crypto/ctr-challenge.test.ts:146:44\n    at async file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": "9b77d3d261effc70b55527a6074173f87caa98ee665a1d0f0333df0a6a6338bd",
+      "mutatedBundle": {
+        "name": "index-B-fYO4Qt.js",
+        "sha256": "f30d5ee5144c00d92bcdefa3ce0dc2f4d5e148143f7d591a3e792bc1e68e6dc4"
+      },
+      "restoredSha256": "b2be8506bdaf8e63c03c33c40237093f9ec7844de065cd8e608331b191e679a1",
+      "restoredBundle": {
+        "name": "index-KxZa51i2.js",
+        "sha256": "1d4b89d9ec507b7edb352eb9c28ed74cbc55f9428553c2acc9ac342f119431ab"
+      },
+      "restoredPassed": 53,
+      "restoredBuildPassed": true,
+      "killed": true
+    },
+    {
+      "name": "separate nonces do not advance",
+      "owner": "AES-CTR challenge primitive and game semantics uses eight disjoint high-nonce counter ranges in the repaired control",
+      "failureMessages": [
+        "AssertionError: expected Uint8Array[ 240, 241, 242, 243, …(-227) ] to deeply equal Uint8Array[ 240, 241, 242, 243, …(-227) ]\n    at /tmp/nonce-challenge-mutations-6CbGrZ/src/crypto/ctr-challenge.test.ts:112:53\n    at async file:///home/user/crypto-lab-nonce-collision/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": "e0af78036cf8cebd4b11c174c38db17e6aa08e45c2aada52b90292d8bd42cf4c",
+      "mutatedBundle": {
+        "name": "index-BiGcyoRK.js",
+        "sha256": "e384d3d620bcf0e35df0255980561333f301b37b16fd72ba32dd035b27e6cc49"
+      },
+      "restoredSha256": "b2be8506bdaf8e63c03c33c40237093f9ec7844de065cd8e608331b191e679a1",
+      "restoredBundle": {
+        "name": "index-KxZa51i2.js",
+        "sha256": "1d4b89d9ec507b7edb352eb9c28ed74cbc55f9428553c2acc9ac342f119431ab"
+      },
+      "restoredPassed": 53,
       "restoredBuildPassed": true,
       "killed": true
     }

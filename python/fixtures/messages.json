@@ -1,0 +1,8 @@
+{
+  "source": "The refusals that a student sees, written once. The page game (src/crypto/ctr-challenge.ts) and the kit game (python/labkit/game.py) must use exactly these texts; both test suites read this file.",
+  "notBytes": "encrypt expects bytes (a Uint8Array in JavaScript) or a list of whole numbers from 0 to 255.",
+  "length": "Each message must contain 1 through 128 bytes.",
+  "notByte": "Every number in a message list must be a whole number from 0 to 255.",
+  "queryLimit": "This game allows at most 8 encryption queries.",
+  "answer": "Return exactly 0 (random bytes) or 1 (real AES-CTR). There is no third answer."
+}

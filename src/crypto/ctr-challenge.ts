@@ -20,7 +20,7 @@ const webCryptoPlatform: CtrChallengePlatform = {
 
 function messageBytes(raw: unknown): Uint8Array {
   if (!(raw instanceof Uint8Array) && !Array.isArray(raw)) {
-    throw new TypeError('encrypt expects a Uint8Array or a dense array of integer bytes.');
+    throw new TypeError('encrypt expects bytes (a Uint8Array in JavaScript) or a list of whole numbers from 0 to 255.');
   }
   if (raw.length < 1 || raw.length > CTR_MAX_MESSAGE_BYTES) {
     throw new RangeError('Each message must contain 1 through 128 bytes.');
@@ -29,7 +29,7 @@ function messageBytes(raw: unknown): Uint8Array {
   for (let index = 0; index < raw.length; index++) {
     const byte: unknown = raw[index];
     if (!Object.hasOwn(raw, index) || typeof byte !== 'number' || !Number.isInteger(byte) || byte < 0 || byte > 255) {
-      throw new TypeError('Every message element must be an integer byte from 0 through 255.');
+      throw new TypeError('Every number in a message list must be a whole number from 0 to 255.');
     }
     message[index] = byte;
   }
@@ -90,7 +90,7 @@ export async function createCtrChallenge(
   };
   const parseResult = (raw: unknown): 0 | 1 => {
     checkOpen();
-    if (raw !== 0 && raw !== 1) return fail(new TypeError('Return exactly 0 (random) or 1 (real); there is no abstention result.'));
+    if (raw !== 0 && raw !== 1) return fail(new TypeError('Return exactly 0 (random bytes) or 1 (real AES-CTR). There is no third answer.'));
     return raw;
   };
 

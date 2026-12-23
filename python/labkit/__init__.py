@@ -1,5 +1,1 @@
-"""Nonce Collision home-practice challenger."""
-
-from .game import CtrGame, GameError
-
-__all__ = ["CtrGame", "GameError"]
+"""Shared parts of the take-home kit. You do not need to read these to do the exercises."""

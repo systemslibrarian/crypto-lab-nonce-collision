@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { assertThisLab } from './identity';
 
@@ -105,6 +106,35 @@ test('Python oracle bridge runs the checked-in XOR solution against real browser
   await expect(page.locator('#student-wins')).toHaveText('10');
   await expect(page.locator('#student-advantage')).toHaveAttribute('data-value', '1');
   await expect(page.locator('#student-trace .student-query')).toHaveCount(2);
+});
+
+// The take-home kit decides these exactly as the page does (python/tests/test_kit.py checks the kit side).
+const kitMessages = JSON.parse(readFileSync(new URL('../python/fixtures/messages.json', import.meta.url), 'utf8')) as Record<string, string>;
+
+test('Python lists, tuples and True count as on the kit; a list with True in it is refused with the shared text', async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.addInitScript(() => {
+    const fill = crypto.getRandomValues.bind(crypto);
+    Object.defineProperty(crypto, 'getRandomValues', {
+      value: (bytes: Uint8Array<ArrayBuffer>) => { fill(bytes); if (bytes.length === 1) bytes[0] = 1; return bytes; },
+    });
+  });
+  await assertThisLab(page, './#challenge');
+  await page.locator('#student-code').fill([
+    'def adversary(oracle) -> int:',
+    '    c1 = oracle.encrypt([0] * 16)',
+    '    c2 = oracle.encrypt((0x41,) * 16)',
+    '    return xor(c1, c2) == bytes([0x41] * 16)',
+  ].join('\n'));
+  await page.locator('#student-step').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'step', { timeout: 120_000 });
+  await expect(page.locator('#student-wins')).toHaveText('1');
+  await expect(page.locator('#student-trial')).toContainText('Your committed guess was 1; the actual world was 1');
+
+  await page.locator('#student-code').fill('def adversary(oracle) -> int:\n    try:\n        oracle.encrypt([True])\n    except Exception:\n        pass\n    return 1\n');
+  await page.locator('#student-step').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 120_000 });
+  await expect(page.locator('#student-state')).toContainText(kitMessages.notByte);
 });
 
 test('result lifecycle preserves no-op events, retires edits, reruns freshly, and ignores an active duplicate', async ({ page }) => {

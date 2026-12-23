@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createCtrChallenge, type CtrChallengePlatform } from './ctr-challenge.ts';
 import { aesCtrEncrypt, importCtrKey } from './aes.ts';
 import { SHORT_XOR_ATTACK, XOR_ATTACK } from '../student-challenge.ts';
+import messages from '../../python/fixtures/messages.json';
 
 const fromHex = (value: string): Uint8Array => new Uint8Array(Buffer.from(value, 'hex'));
 const toHex = (value: Uint8Array): string => Buffer.from(value).toString('hex');
@@ -138,6 +139,21 @@ describe('AES-CTR challenge primitive and game semantics', () => {
     expect(await game.oracles.encrypt(new Uint8Array(128))).toEqual(replies[2]);
   });
 
+  it('records the random-world reply, not the AES output, in the post-game transcript', async () => {
+    const reply = new Uint8Array([0x5a, 0xc3]);
+    const game = await createCtrChallenge('restart-counter', platformFor(0, [reply]));
+    expect(await game.oracles.encrypt([1, 2])).toEqual(reply);
+    expect((await game.finish(0)).queries).toEqual([{ method: 'encrypt', input: '0102', output: '5ac3' }]);
+  });
+
+  it('accepts exactly 1 and 128 bytes, as Uint8Array or as a list of numbers', async () => {
+    const game = await createCtrChallenge('restart-counter', platformFor(1));
+    const reference = await game.oracles.encrypt(new Uint8Array([0, 65, 255])) as Uint8Array;
+    expect(await game.oracles.encrypt([0, 65, 255])).toEqual(reference);
+    expect(await game.oracles.encrypt([7])).toHaveLength(1);
+    expect(await game.oracles.encrypt(Array(128).fill(255))).toHaveLength(128);
+  });
+
   it('copies submitted and returned bytes and reveals only the committed guess and transcript', async () => {
     const game = await createCtrChallenge('restart-counter', platformFor(1));
     expect(Object.keys(game.oracles)).toEqual(['encrypt']);
@@ -213,10 +229,10 @@ describe('query failures, abstention and closed games', () => {
     });
   }
 
-  it.each([undefined, null, true, '1', 2, NaN])('rejects missing or invalid result %s and never converts it into a loss', async value => {
+  it.each([undefined, null, true, '1', 2, -1, 0.5, NaN])('rejects missing or invalid result %s and never converts it into a loss', async value => {
     const game = await createCtrChallenge('restart-counter', platformFor(1));
-    expect(() => game.parseResult(value)).toThrow('no abstention');
-    expect(() => game.finish(1)).toThrow('no abstention');
+    expect(() => game.parseResult(value)).toThrow(messages.answer);
+    expect(() => game.finish(1)).toThrow(messages.answer);
   });
 
   it('rejects a result with an outstanding query, even if the student ignores the request', async () => {
@@ -357,15 +373,15 @@ describe('test-only null construction observation contract', () => {
   });
 
   it('null construction exposes identical exact errors for every invalid input and ninth query', async () => {
-    const typeMessage = 'encrypt expects a Uint8Array or a dense array of integer bytes.';
-    const rangeMessage = 'Each message must contain 1 through 128 bytes.';
-    const byteMessage = 'Every message element must be an integer byte from 0 through 255.';
+    const typeMessage = messages.notBytes;
+    const rangeMessage = messages.length;
+    const byteMessage = messages.notByte;
     const invalid = [
       ...[null, undefined, '', {}, new Uint16Array([0]), new DataView(new ArrayBuffer(1))]
         .map(input => ({ input, constructor: 'TypeError', message: typeMessage })),
       ...[[], new Uint8Array(0), new Uint8Array(129), Array(129).fill(0)]
         .map(input => ({ input, constructor: 'RangeError', message: rangeMessage })),
-      ...[[-1], [256], [0.5], [NaN], [Infinity], ['0'], [undefined], [[0]], new Array(1), [1, , 3]]
+      ...[[-1], [256], [0.5], [NaN], [Infinity], ['0'], [true], [undefined], [[0]], new Array(1), [1, , 3]]
         .map(input => ({ input, constructor: 'TypeError', message: byteMessage })),
     ];
     for (const mode of ['restart-counter', 'distinct-nonces'] as const) {
@@ -387,7 +403,7 @@ describe('test-only null construction observation contract', () => {
 
       const limitError = {
         kind: 'error', constructor: 'RangeError', type: '[object Error]', name: 'RangeError',
-        message: 'This game allows at most 8 encryption queries.',
+        message: messages.queryLimit,
       };
       const worlds = [];
       const draws = [];

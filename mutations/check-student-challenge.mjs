@@ -40,6 +40,15 @@ const owners = {
   'scored with pending query': 'rejects a result with an outstanding query, even if the student ignores the request',
   'random-world response becomes a plain Array': 'null construction exposes identical non-byte response observations in both worlds',
   'world-dependent oracle error message': 'null construction exposes identical exact errors for every invalid input and ninth query',
+  'fixed counter across games': 'samples a new key, counter and bit for each game and clears no state by reusing an old game',
+  'oversized message accepted': 'null construction exposes identical exact errors for every invalid input and ninth query',
+  'empty message accepted': 'null construction exposes identical exact errors for every invalid input and ninth query',
+  'byte above 255 accepted': 'null construction exposes identical exact errors for every invalid input and ninth query',
+  'fractional byte accepted': 'null construction exposes identical exact errors for every invalid input and ninth query',
+  'invalid answer turned into a guess': 'rejects missing or invalid result 2 and never converts it into a loss',
+  'closed game finished again': 'copies submitted and returned bytes and reveals only the committed guess and transcript',
+  'random-world transcript shows the AES output': 'records the random-world reply, not the AES output, in the post-game transcript',
+  'separate nonces do not advance': 'uses eight disjoint high-nonce counter ranges in the repaired control',
 };
 const mutations = [
   ['inverted actual scorer', 'won: guess === bit,', 'won: guess !== bit,'],
@@ -54,6 +63,15 @@ const mutations = [
   ['scored with pending query', "if (pending !== 0) return fail(new Error('Await every oracle query before returning an answer.'));", "if (false) return fail(new Error('Await every oracle query before returning an answer.'));"],
   ['random-world response becomes a plain Array', '(bit === 1 ? real : random).slice()', '(bit === 1 ? real.slice() : (Array.from(random) as unknown as Uint8Array))'],
   ['world-dependent oracle error message', "failure ??= cause instanceof Error ? cause : new Error('The oracle failed.');", "failure ??= cause instanceof Error ? Object.assign(cause, { message: cause.message + (bit === 1 ? ' (real)' : ' (random)') }) : new Error('The oracle failed.');"],
+  ['fixed counter across games', 'const initialCounter = freshBytes(16);', 'const initialCounter = freshBytes(16).fill(0);'],
+  ['oversized message accepted', 'raw.length > CTR_MAX_MESSAGE_BYTES)', 'raw.length > CTR_MAX_MESSAGE_BYTES + 1)'],
+  ['empty message accepted', 'raw.length < 1 ||', 'raw.length < 0 ||'],
+  ['byte above 255 accepted', 'byte > 255)', 'byte > 256)'],
+  ['fractional byte accepted', '!Number.isInteger(byte) ||', 'false ||'],
+  ['invalid answer turned into a guess', 'if (raw !== 0 && raw !== 1) return fail(', 'if (raw !== 0 && raw !== 1) return (raw ? 1 : 0); if (false) return fail('],
+  ['closed game finished again', "if (closed) throw new Error('This game is already closed.');", "if (closed && false) throw new Error('This game is already closed.');"],
+  ['random-world transcript shows the AES output', 'output: hex(response) });', 'output: hex(real) });'],
+  ['separate nonces do not advance', 'nonce = (nonce + BigInt(index))', 'nonce = (nonce + BigInt(index - index))'],
 ];
 
 function requireBuild(label) {

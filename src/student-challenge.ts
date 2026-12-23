@@ -16,13 +16,18 @@ export const XOR_ATTACK = `async function attack(oracle) {
 
 export const SHORT_XOR_ATTACK = XOR_ATTACK.replaceAll('new Uint8Array(16)', 'new Uint8Array(1)');
 
+// The same text as python/solutions/restarted_counter.py (src/python-kit.test.ts checks this).
 export const PYTHON_XOR_ATTACK = `def adversary(oracle) -> int:
+    # Two different messages of the same length.
     first = bytes(16)
     second = bytes([0x41] * 16)
     c1 = oracle.encrypt(first)
     c2 = oracle.encrypt(second)
+    # One keystream S for both messages means
+    # c1 XOR c2 = first XOR second (S cancels).
     expected = xor(first, second)
     observed = xor(c1, c2)
+    # Random replies pass only by chance.
     return 1 if equal(observed, expected) else 0
 `;
 
@@ -38,10 +43,15 @@ const starter = `async function attack(oracle) {
   return crypto.getRandomValues(new Uint8Array(1))[0] & 1;
 }`;
 
+// The same text as python/starters/adversary.py (src/python-kit.test.ts checks this).
 export const PYTHON_STARTER = `def adversary(oracle) -> int:
-    # oracle.encrypt(message) accepts 1–128 bytes and returns bytes.
-    # You have at most 8 queries. Return 1 for real AES-CTR or 0 for random.
-    # TODO: replace this fixed guess with a test for repeated keystream.
+    # oracle.encrypt(message) takes 1 to 128
+    # bytes and returns as many bytes.
+    # At most 8 queries in one game.
+    # Return 1 for real AES-CTR, 0 for random bytes.
+    reply = oracle.encrypt(bytes(16))
+    print(reply.hex())
+    # TODO: replace this fixed guess with your test.
     return 0
 `;
 
@@ -49,33 +59,33 @@ export const ctrExercises: readonly StudentExercise<0 | 1>[] = [
   {
     id: 'ctr-restart-counter',
     label: 'AES-CTR: restart the counter',
-    description: 'Each encryption restarts the same 16-byte counter block under one AES-256 key. Inside a message, WebCrypto increments its low 64 bits. This deliberately repeats the keystream between queries.',
-    inputHint: 'Use 1–128 bytes per message and at most 8 queries. encrypt returns only ciphertext bytes of the same length; the key, counter, nonce and challenge bit are not provided. A new game samples a fresh key, counter block and fair challenge bit.',
+    description: 'One AES-256 key is used for the whole game, and every query (one call to encrypt) starts from the same 16-byte counter block. Inside one message, the counter goes up by one for each 16-byte block. So every message is encrypted with the same keystream.',
+    inputHint: 'Send 1 to 128 bytes per query, at most 8 queries per game. encrypt returns only the ciphertext, with the same length as your message. You never see the key, the counter or the hidden bit. Every game has a new key, counter and hidden bit.',
     apiHint: 'async function attack(oracle) → 0 or 1. await oracle.encrypt(Uint8Array or byte array) → Uint8Array.',
     metric: { kind: 'distinguishing' },
     card: withReading('challenge', {
-      construction: 'AES-256-CTR with a restarted counter versus independent uniform byte strings',
-      game: 'A fair hidden bit selects real CTR or fresh random bytes of the requested length. Return that bit.',
-      budget: 'At most 8 encryption queries per game; each message contains 1–128 bytes.',
-      predict: 'Two 16-byte queries: success 1 − 2⁻¹²⁹; signed normalized advantage 1 − 2⁻¹²⁸.',
+      construction: 'AES-256-CTR that restarts the counter for every message, or random bytes',
+      game: 'A fair hidden bit chooses real AES-CTR or new random bytes. Return that bit: 1 for real, 0 for random.',
+      budget: 'At most 8 queries per game; each message has 1 to 128 bytes.',
+      predict: 'You encrypt two different 16-byte messages. In the real world, what is c1 XOR c2? How often do two random replies pass the same test by chance?',
     }),
     starter,
     python: {
       starter: PYTHON_STARTER,
-      apiHint: 'def adversary(oracle) -> int returns 1 for real AES-CTR or 0 for random bytes. oracle.encrypt(message) accepts 1–128 bytes and returns bytes; budget 8.',
+      apiHint: 'def adversary(oracle) -> int: return 1 for real AES-CTR or 0 for random bytes. oracle.encrypt(message) takes 1 to 128 bytes and returns bytes of the same length; at most 8 queries per game.',
     },
     worked: {
       source: XOR_ATTACK,
       pythonSource: PYTHON_XOR_ATTACK,
-      title: 'Two queries test the plaintext XOR',
+      title: 'Two messages: test the XOR of the plaintexts',
       prediction: 'For two fixed 16-byte messages: Pr[guess = 1 | real] = 1; Pr[guess = 1 | random] = 2⁻¹²⁸. Success = 1 − 2⁻¹²⁹. Signed advantage = 2 × success − 1 = 1 − 2⁻¹²⁸.',
-      explanation: 'Reusing a keystream makes C₁ ⊕ C₂ equal P₁ ⊕ P₂. Two independent uniform 16-byte responses satisfy that exact relation with probability 2⁻¹²⁸. The attack identifies a confidentiality failure without recovering the AES key. Ordinary batches cannot resolve such a tiny false-positive probability.',
+      explanation: 'With the same keystream S, c1 = p1 ⊕ S and c2 = p2 ⊕ S, so c1 ⊕ c2 = p1 ⊕ p2: the keystream cancels out. Two random 16-byte replies pass this test only with probability 2⁻¹²⁸, far too small to see in any batch. The attack does not find the AES key; it shows that a repeated counter leaks how the two plaintexts differ. With separate nonces (the second construction), each message gets a different keystream, and the test no longer holds.',
       extension: {
         source: SHORT_XOR_ATTACK,
         pythonSource: PYTHON_SHORT_XOR_ATTACK,
-        title: 'One-byte queries make false positives visible',
-        prediction: 'For one-byte queries: random-world false-positive probability = 1/256; success = 511/512; signed advantage = 255/256.',
-        explanation: 'Run a preselected batch and inspect the random-world row. A false positive is possible but not guaranteed even in a large batch. Report every attempted batch instead of selecting one with an attractive result.',
+        title: 'One-byte messages make lucky random replies visible',
+        prediction: 'For one-byte messages: Pr[guess = 1 | real] = 1; Pr[guess = 1 | random] = 1/256. Success = 511/512. Signed advantage = 255/256.',
+        explanation: 'With one-byte messages, two random replies pass the test with probability 1/256, so a large batch may show a few wrong guesses in the random world (bit 0), or none. Choose the batch size before you run, and report every batch you ran, not only the best one.',
       },
     },
     createGame: () => createCtrChallenge('restart-counter'),
@@ -83,27 +93,27 @@ export const ctrExercises: readonly StudentExercise<0 | 1>[] = [
   {
     id: 'ctr-distinct-nonces',
     label: 'Control: separate nonce for every query',
-    description: 'One AES-256 key is held fixed. Each query gets a different high 64-bit nonce, and its low 64-bit block counter starts at zero. At most eight blocks per query makes the counter ranges disjoint. The high nonce advances from a fresh random starting point.',
-    inputHint: 'The API is unchanged: 1–128 bytes, at most 8 queries, ciphertext bytes only. You cannot choose or read the nonce. New games sample a fresh key, nonce starting point and challenge bit.',
+    description: 'One AES-256 key is used for the whole game. Every query gets a different high 64-bit nonce, and the low 64-bit block counter starts at zero. A message has at most 8 blocks, so no counter block is ever used twice. The first nonce of each game is random.',
+    inputHint: 'The same rules as before: 1 to 128 bytes per query, at most 8 queries per game, ciphertext only. You cannot choose or see the nonce. Every game has a new key, first nonce and hidden bit.',
     apiHint: 'async function attack(oracle) → 0 or 1. await oracle.encrypt(Uint8Array or byte array) → Uint8Array.',
     metric: { kind: 'distinguishing' },
     card: withReading('challenge', {
-      construction: 'AES-256-CTR with disjoint counter ranges versus independent uniform byte strings',
-      game: 'The same game and API use a distinct high nonce field for each real-world query.',
-      budget: 'At most 8 encryption queries per game; each message contains 1–128 bytes.',
-      predict: 'The named XOR-reuse strategy has success 1/2 − 2⁻¹²⁹ and signed advantage −2⁻¹²⁸.',
+      construction: 'AES-256-CTR with a separate nonce for every message, or random bytes',
+      game: 'The same game as before, but in the real world every query uses its own high nonce.',
+      budget: 'At most 8 queries per game; each message has 1 to 128 bytes.',
+      predict: 'Run the same two-message program here. In the real world, can c1 XOR c2 still equal p1 XOR p2? What success rate do you expect?',
     }),
     starter,
     python: {
       starter: PYTHON_STARTER,
-      apiHint: 'def adversary(oracle) -> int returns 1 for real AES-CTR or 0 for random bytes. oracle.encrypt(message) accepts 1–128 bytes and returns bytes; budget 8.',
+      apiHint: 'def adversary(oracle) -> int: return 1 for real AES-CTR or 0 for random bytes. oracle.encrypt(message) takes 1 to 128 bytes and returns bytes of the same length; at most 8 queries per game.',
     },
     worked: {
       source: XOR_ATTACK,
       pythonSource: PYTHON_XOR_ATTACK,
-      title: 'Control: try the same two-query strategy',
-      prediction: 'For this 16-byte strategy, exact success is 1/2 − 2⁻¹²⁹ and signed advantage is −2⁻¹²⁸: effectively chance at classroom scale. This is a failed-strategy control, not a proof of security.',
-      explanation: 'Distinct counter blocks remove the shared keystream. For these complete 16-byte messages, the tested relation would require equal AES outputs at distinct inputs; AES is a permutation, so that relation cannot hold in the real world. It can still hold with probability 2⁻¹²⁸ for independent random replies. The resulting exact success is 1/2 − 2⁻¹²⁹ and signed advantage is −2⁻¹²⁸, far below the resolution of a classroom batch. This result concerns this attack only; the exercise is an encrypt-only game and makes no authentication claim.',
+      title: 'Control: the same two-message program',
+      prediction: 'For this 16-byte program: success = 1/2 − 2⁻¹²⁹ and signed advantage = −2⁻¹²⁸, which is chance in any batch you can run. This is a failed-strategy control: it shows that this one attack fails, not that every attack fails.',
+      explanation: 'Different counter blocks give different keystreams. Now c1 ⊕ c2 = p1 ⊕ p2 would need AES to give the same output for two different inputs. AES is a permutation (it never maps two inputs to one output), so in the real world the test always fails and the program answers 0. Two random replies still pass with probability 2⁻¹²⁸. So success is 1/2 − 2⁻¹²⁹ and signed advantage is −2⁻¹²⁸. This is about this one attack only. CTR mode, even with separate nonces, still does not detect a changed ciphertext.',
     },
     createGame: () => createCtrChallenge('distinct-nonces'),
   },
@@ -116,27 +126,27 @@ export function mountCtrChallenge(): void {
     exercises: ctrExercises,
     kind: 'Distinguish',
     level: 'Intermediate',
-    goal: 'Write a restarted-counter distinguisher in Python and measure how often it identifies the hidden world.',
+    goal: 'Write a Python program that tells real AES-CTR output from random bytes when the counter restarts, and measure how often it is right.',
     heading: 'Challenge',
     kicker: 'STUDENT-WRITTEN PYTHON',
-    intro: 'Turn the repeated-keystream relation into a program, a prediction, and a measured security-game result. Your program chooses messages and commits to one of two hidden worlds. Comparing the vulnerable construction with its repaired control shows why counter uniqueness matters; it does not mean the AES block cipher itself is broken.',
-    rules: 'Each game samples a fair bit b. If b = 1, encrypt returns real AES-CTR bytes under the selected counter policy. If b = 0, each valid query returns a fresh independent uniform byte string of exactly the same length. Return exactly one bit. An invalid query, ninth query, missing answer, exception or timeout aborts the batch; it is not counted as a loss or silently omitted.',
+    intro: 'In each game, a hidden bit decides whether the oracle gives you real AES-CTR ciphertext or random bytes, and your program guesses that bit. When every message starts from the same counter, the same keystream is used again, and your program can notice it. The second construction gives every message its own nonce: run the same program there and compare. The problem is the repeated counter, not the AES block cipher.',
+    rules: 'Each game draws a fair hidden bit b. If b = 1, encrypt returns real AES-CTR ciphertext from the chosen construction. If b = 0, every query (call to encrypt) returns new random bytes of the same length, even for a message you sent before. Return 1 for real or 0 for random. An invalid message, a ninth query, an error in your program, no answer, or a game longer than the time limit stops the whole batch; such a game is never counted as a loss.',
     worlds: [
-      { label: 'b = 1', title: 'Real AES-CTR', description: 'A fresh key for each game, fixed across that game’s queries. The construction determines whether queries restart the counter or get separate nonces.' },
-      { label: 'b = 0', title: 'Independent random bytes', description: 'Fresh uniform bytes on every valid query, including repeated messages. The response length always equals the message length.' },
+      { label: 'b = 1', title: 'Real AES-CTR', description: 'A new AES-256 key in every game, kept for all queries in that game. The construction decides whether each query restarts the counter or gets its own nonce.' },
+      { label: 'b = 0', title: 'Independent random bytes', description: 'New random bytes for every query, even when you send the same message again. The reply always has the same length as the message.' },
     ],
-    runtimeHint: 'Every game uses a fresh isolated execution context. Python runs in a dedicated worker with an external deadline; a timeout terminates that worker, and a later attempt starts clean. An invalid query, exception, wrong return type, timeout, or stop invalidates the preset batch.',
-    traceHint: 'The hidden bit is revealed only after the program commits its guess. The next game has a fresh bit, key, counter state, and execution context.',
+    runtimeHint: 'Python runs in a separate worker that never sees the key or the hidden bit. Each game runs your program again with fresh variables. One game may take at most 4 seconds in Python (2 seconds in JavaScript); after that the worker is stopped and starts again on your next run. An invalid query, an error, a wrong return type, a timeout or Stop ends the batch.',
+    traceHint: 'The hidden bit is shown only after your program has returned its guess. The next game has a new hidden bit, key and counter.',
     languages: ['python', 'javascript'],
     classroom: {
       title: 'A classroom experiment',
       steps: [
-        'Derive the two-query XOR test and write down both conditional probabilities before running it.',
-        'Choose a trial count, commit your prediction, and run the restarted-counter construction. Explain the rare random-world false positives.',
-        'Keep the same code and switch to separate nonces. Explain why adjacent low-counter starts would overlap for long messages and why this repair uses the high nonce field.',
-        'Invert your answer deliberately, then compare the sign of the advantage. Record every batch, including failed and stopped attempts.',
+        'Before you run anything, write down the XOR test for two messages and both probabilities: Pr[guess = 1 | real] and Pr[guess = 1 | random].',
+        'Choose the number of games, write down your prediction, and run the construction that restarts the counter. Explain why a random reply can pass the test by chance.',
+        'Keep the same code and switch to separate nonces. Explain why this lab changes the high 64-bit nonce, and why adding only one to the counter for the next message would reuse counter blocks of a long message.',
+        'Swap 0 and 1 in your answer and run again. Explain why the signed advantage changes sign. Keep a record of every batch, also failed and stopped ones.',
       ],
-      handIn: 'Submit your code, construction, prediction, exported JSON, batch history, conditional counts, Wilson interval and an explanation of the gap between an experiment and a security proof.',
+      handIn: 'Hand in your code, the construction, your prediction, the exported JSON, every batch you ran, the table of guesses in each world, the Wilson interval, and a few sentences on why a measured result is not a security proof.',
       link: { href: 'https://github.com/systemslibrarian/crypto-lab-nonce-collision/blob/main/docs/attack-challenge.md', label: 'Instructor and student worksheet' },
     },
     defaultTrials: 100,

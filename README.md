@@ -77,7 +77,13 @@ python run_game.py solutions/restarted_counter.py --trials 200
 The downloadable `python/` kit contains `oracle.py`, `run_game.py`, starters,
 solutions, fixtures, tests, and a README. Its AES-256-CTR fixture is the same
 four-block NIST SP 800-38A F.5.5 vector independently reproduced by the browser
-implementation, Node/OpenSSL, and Python `cryptography`.
+implementation, Node/OpenSSL, and Python `cryptography`. `run_game.py` runs the
+student's program in a separate Python process with a 4-second limit per game,
+so the program never holds the key, the counter or the hidden bit, as on the
+page. The kit's tests check that it decides every answer as the page does,
+including malformed ones; `src/python-kit.test.ts` runs them inside `npm test`
+when `python3` with `cryptography` is installed, and otherwise reports them as
+skipped.
 
 ## Primary Sources
 
@@ -98,7 +104,7 @@ implementation, Node/OpenSSL, and Python `cryptography`.
 
 ## Build & Verify
 
-The Vitest suite currently runs **103 tests in 12 files** (`npm test`) and includes these spec known-answer tests:
+The Vitest suite currently runs **111 tests in 13 files** (`npm test`; the one that runs the Python kit's own tests is skipped where `python3` with `cryptography` is missing) and includes these spec known-answer tests:
 
 | Vector | Source | File |
 | --- | --- | --- |
