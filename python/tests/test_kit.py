@@ -232,7 +232,7 @@ class Runner(unittest.TestCase):
         search = program(
             "import gc, sys\n"
             "for value in gc.get_objects():\n"
-            "    if type(value).__name__ == 'CtrGame' or (isinstance(value, dict) and '_bit' in value):\n"
+            "    if type(value).__name__ == 'CtrGame' or (isinstance(value, dict) and {'_bit', '_key', '_construction'} <= set(value)):\n"
             "        raise RuntimeError('found the game')\n"
             "frame = sys._getframe()\n"
             "while frame is not None:\n"
