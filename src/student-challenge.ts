@@ -1,6 +1,7 @@
 import { mountStudentWorkspace, type StudentExercise } from 'crypto-lab-hidden-bit/experiments';
 import 'crypto-lab-hidden-bit/experiments/style.css';
 import { createCtrChallenge } from './crypto/ctr-challenge.ts';
+import { HINTS } from './challenge-hints.ts';
 import { withReading } from './reading.ts';
 
 export const XOR_ATTACK = `async function attack(oracle) {
@@ -88,6 +89,7 @@ export const ctrExercises: readonly StudentExercise<0 | 1>[] = [
         explanation: 'With one-byte messages, two random replies pass the test with probability 1/256, so a large batch may show a few wrong guesses in the random world (bit 0), or none. Choose the batch size before you run, and report every batch you ran, not only the best one.',
       },
     },
+    hints: HINTS['ctr-restart-counter'],
     createGame: () => createCtrChallenge('restart-counter'),
   },
   {
@@ -115,6 +117,9 @@ export const ctrExercises: readonly StudentExercise<0 | 1>[] = [
       prediction: 'For this 16-byte program: success = 1/2 − 2⁻¹²⁹ and signed advantage = −2⁻¹²⁸, which is chance in any batch you can run. This is a failed-strategy control: it shows that this one attack fails, not that every attack fails.',
       explanation: 'Different counter blocks give different keystreams. Now c1 ⊕ c2 = p1 ⊕ p2 would need AES to give the same output for two different inputs. AES is a permutation (it never maps two inputs to one output), so in the real world the test always fails and the program answers 0. Two random replies still pass with probability 2⁻¹²⁸. So success is 1/2 − 2⁻¹²⁹ and signed advantage is −2⁻¹²⁸. This is about this one attack only. CTR mode, even with separate nonces, still does not detect a changed ciphertext.',
     },
+    hints: HINTS['ctr-distinct-nonces'],
+    // About 50% is the right result here, so the panel gives no advice to fix the program.
+    control: true,
     createGame: () => createCtrChallenge('distinct-nonces'),
   },
 ];
